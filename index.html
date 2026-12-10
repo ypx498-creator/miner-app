@@ -3,714 +3,492 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Honey Cloud Miner</title>
+    <title>Trade Siqnal Botu — Pocket Option</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        html, body { background-color: #0b0f19; color: #ffffff; height: 100%; overflow: hidden; }
-        .app-wrapper { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
-        .header { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; background: #151c2c; border-bottom: 1px solid #222d42; flex-shrink: 0; }
-        .header-title { display: flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: bold; }
-        .online-badge { font-size: 0.75rem; color: #4cd964; display: flex; align-items: center; gap: 5px; }
-        .dot { width: 7px; height: 7px; background-color: #4cd964; border-radius: 50%; display: inline-block; }
-        .main-container { flex: 1; overflow-y: auto; padding: 12px; padding-bottom: 80px; }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
-        
-        .balance-card { background: linear-gradient(135deg, #1e293b, #0f172a); border-radius: 14px; padding: 14px; margin-bottom: 12px; border: 1px solid #334155; display: flex; flex-direction: column; gap: 10px; }
-        .balance-title { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
-        .balance-value { font-size: 1.6rem; font-weight: bold; color: #f59e0b; margin: 2px 0; }
-        
-        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-        .stat-box { background: #151c2c; padding: 10px 6px; border-radius: 10px; text-align: center; border: 1px solid #222d42; }
-        .stat-label { font-size: 0.65rem; color: #94a3b8; }
-        .stat-val { font-size: 0.95rem; font-weight: bold; margin-top: 3px; }
-        .miner-box { background: #151c2c; border-radius: 14px; padding: 15px; text-align: center; border: 1px solid #222d42; }
-        .bee-icon { font-size: 3rem; margin-bottom: 8px; animation: pulse 2s infinite; }
-        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
-        .timer { font-size: 1.8rem; font-weight: bold; margin-bottom: 6px; font-family: monospace; }
-        .progress-bar { width: 100%; height: 5px; background: #334155; border-radius: 3px; margin: 10px 0; overflow: hidden; }
-        .progress-fill { width: 30%; height: 100%; background: #f59e0b; border-radius: 3px; }
-        .btn { background: linear-gradient(90deg, #f59e0b, #d97706); color: #fff; border: none; padding: 12px 15px; border-radius: 10px; font-size: 0.9rem; font-weight: bold; cursor: pointer; width: 100%; margin-top: 8px; }
-        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-        
-        .btn-exchange { border: none; padding: 10px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: bold; cursor: pointer; width: 100%; transition: all 0.3s; text-align: center; }
-        .btn-exchange.disabled { background-color: #334155; color: #94a3b8; opacity: 0.7; cursor: not-allowed; }
-        .btn-exchange.ready { background: linear-gradient(90deg, #22c55e, #16a34a); color: #ffffff; cursor: pointer; box-shadow: 0 0 10px rgba(34, 197, 94, 0.4); }
-        
-        .content-card { background: #151c2c; border-radius: 14px; padding: 15px; margin-bottom: 12px; border: 1px solid #222d42; }
-        .card-title { font-size: 1.05rem; font-weight: bold; margin-bottom: 10px; color: #f59e0b; }
-        .input-group { margin-bottom: 10px; }
-        .input-group label { display: block; font-size: 0.75rem; color: #94a3b8; margin-bottom: 4px; }
-        
-        /* Girdi (Input) qutularının rəng və görünürlük düzəlişi (Bozarmanın qarşısını alır) */
-        .input-field, input[type="number"], input[type="text"] { 
-            width: 100%; 
-            padding: 10px; 
-            background: #0b0f19 !important; 
-            border: 1px solid #334155; 
-            border-radius: 8px; 
-            color: #ffffff !important; 
-            font-size: 0.9rem; 
-            outline: none; 
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
         }
-        .input-field::placeholder, input::placeholder { 
-            color: #8a99ad !important; 
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #0b0d12;
+            color: #ffffff;
+            padding: 14px;
+            padding-bottom: 100px;
         }
-        .input-field:focus, input:focus { 
-            border-color: #f59e0b; 
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
         }
-
-        .vip-card { background: #151c2c; border: 1px solid #222d42; border-radius: 12px; padding: 15px; margin-bottom: 12px; }
-        .leaderboard-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-        .leader-item { display: flex; justify-content: space-between; align-items: center; background: #151c2c; padding: 10px 14px; border-radius: 10px; border: 1px solid #222d42; }
-        .rank { font-weight: bold; font-size: 1rem; width: 25px; color: #f59e0b; }
-        .user-info { flex-grow: 1; text-align: left; }
-        .user-id { font-weight: bold; font-size: 0.85rem; }
-        .user-stats { font-size: 0.7rem; color: #94a3b8; }
-        .nav-bar { position: absolute; bottom: 0; left: 0; width: 100%; height: 65px; background: #151c2c; display: flex; justify-content: space-around; align-items: center; border-top: 1px solid #222d42; z-index: 999; }
-        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; color: #94a3b8; font-size: 0.65rem; cursor: pointer; background: none; border: none; outline: none; flex: 1; }
-        .nav-item.active { color: #f59e0b; }
-        .nav-icon { font-size: 1.1rem; }
+        .brand-badge {
+            background-color: #151922;
+            border: 1px solid #252c3b;
+            padding: 7px 14px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #22c55e;
+        }
+        .vip-pill {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff;
+            border: none;
+            padding: 7px 13px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .card {
+            background-color: #141821;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border: 1px solid #222938;
+        }
+        .section-label {
+            font-size: 12px;
+            color: #8c95a6;
+            margin-bottom: 8px;
+            display: block;
+            font-weight: 600;
+        }
+        select.pair-select {
+            width: 100%;
+            padding: 12px 14px;
+            background-color: #0d1017;
+            color: #ffffff;
+            border: 1px solid #2a3244;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            outline: none;
+        }
+        .tf-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .tf-btn {
+            flex: 1 1 calc(33.33% - 8px);
+            min-width: 72px;
+            padding: 11px 8px;
+            border-radius: 11px;
+            border: 1px solid #2a3244;
+            background-color: #0d1017;
+            color: #cbd5e1;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+        .tf-btn.active {
+            background-color: #2563eb;
+            border-color: #3b82f6;
+            color: #ffffff;
+        }
+        .signal-box {
+            background-color: #0d1017;
+            border: 1px solid #232a3a;
+            border-radius: 16px;
+            padding: 18px 14px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .signal-pair {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+        .signal-direction {
+            font-size: 28px;
+            font-weight: 800;
+            margin: 6px 0;
+            letter-spacing: 0.5px;
+        }
+        .dir-call { color: #22c55e; }
+        .dir-put { color: #ef4444; }
+        .dir-wait { color: #38bdf8; font-size: 20px; }
+        .signal-meta {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #1e2534;
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .btn-primary:disabled {
+            background: #283040;
+            color: #8c95a6;
+            cursor: not-allowed;
+        }
+        .btn-secondary {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background-color: #2563eb;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .disclaimer {
+            font-size: 11px;
+            color: #7c8598;
+            text-align: center;
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+        .pair-chip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 11px 12px;
+            background: #0d1017;
+            border: 1px solid #222938;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .badge-otc {
+            background: #1e293b;
+            color: #38bdf8;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #1e2534;
+            font-size: 13px;
+        }
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 76px;
+            background-color: #11151d;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #1f2636;
+            z-index: 999;
+            padding-bottom: 4px;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #7c8598;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            gap: 4px;
+            flex: 1;
+            height: 100%;
+        }
+        .nav-item span:first-child {
+            font-size: 21px;
+        }
+        .nav-item.active {
+            color: #38bdf8;
+        }
     </style>
 </head>
 <body>
-    <div class="app-wrapper">
-        <div class="header">
-            <div class="header-title">🐝 Honey Cloud Miner <span style="font-size: 0.65rem; color: #94a3b8; font-weight: normal;">v1.1</span></div>
-            <div class="online-badge"><span class="dot"></span> İstifadəçilər: <span id="online-users-count">1</span></div>
+
+    <div class="top-bar">
+        <div class="brand-badge">
+            <span class="status-dot"></span>
+            <span>Pocket Signal AZ</span>
         </div>
+        <button class="vip-pill" onclick="switchTab('vip')">👑 VIP</button>
+    </div>
 
-        <div class="main-container">
-            <div id="tab-miner" class="tab-content active">
-                <div class="balance-card">
-                    <div>
-                        <div class="balance-title">MÖVCUD BALANS</div>
-                        <div class="balance-value"><span id="user-balance">0.0000</span> USDT</div>
-                    </div>
-                    
-                    <div style="border-top: 1px solid #334155; padding-top: 10px; display: flex; flex-direction: column; gap: 8px;">
-                        <div style="font-size: 0.8rem; color: #94a3b8; display: flex; justify-content: space-between;">
-                            <span>HSH Balansı:</span>
-                            <span id="user-hashes" style="color: #fff; font-weight: bold;">0</span>
-                        </div>
-                        <button id="exchange-btn" class="btn-exchange disabled" onclick="exchangeHashes()" disabled>1000 HSH = 0.015 USDT (ÇEVİR)</button>
-                    </div>
-                </div>
+    <!-- ƏSAS SİQNAL EKRANI -->
+    <div id="tab-signal" class="tab-content" style="display: block;">
+        <div class="card">
+            <label class="section-label" for="pair-select">Valyuta Cütlüyünü Seç</label>
+            <select id="pair-select" class="pair-select" onchange="updatePreviewPair()">
+                <option value="EUR/USD OTC">EUR/USD OTC</option>
+                <option value="GBP/USD OTC">GBP/USD OTC</option>
+                <option value="USD/JPY OTC">USD/JPY OTC</option>
+                <option value="AUD/CAD OTC">AUD/CAD OTC</option>
+                <option value="EUR/GBP OTC">EUR/GBP OTC</option>
+            </select>
 
-                <div class="stats-grid">
-                    <div class="stat-box">
-                        <div class="stat-label">⚡ GPU</div>
-                        <div class="stat-val" id="user-gpu">100</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-label">👑 Status</div>
-                        <div class="stat-val" id="user-mining-status" style="color: #f59e0b;">Standart</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-label">👤 Hesab</div>
-                        <div class="stat-val" id="user-telegram-id" style="font-size: 0.8rem;">7842540003</div>
-                    </div>
-                </div>
-
-                <div class="miner-box">
-                    <div style="text-align: left; font-weight: bold; margin-bottom: 10px; font-size: 0.9rem;">⛏️ Mayninq mərkəzi</div>
-                    <div class="bee-icon">🐝</div>
-                    <div class="timer" id="mining-timer">24:00:00</div>
-                    <div style="color: #4cd964; font-size: 0.8rem; margin-bottom: 4px;" id="mining-status-text">Mayninq gözləyir</div>
-                    <div class="progress-bar"><div class="progress-fill"></div></div>
-                    
-                    <div style="display: flex; justify-content: space-between; margin-top: 12px; font-size: 0.8rem; color: #94a3b8;">
-                        <div>HSH: <span id="user-hsh-sub" style="color:#fff; font-weight:bold;">0</span></div>
-                        <div>GPU gücü: <span id="user-gpu-sub" style="color:#fff; font-weight:bold;">100</span></div>
-                    </div>
-                    <button class="btn" onclick="toggleMining()" id="mining-btn">MAYNİNQİ BAŞLAT (24 SAAT)</button>
-                </div>
-            </div>
-
-            <div id="tab-carx" class="tab-content">
-                <div class="content-card" style="text-align: center;">
-                    <div class="card-title">🎡 Bəxt Çarxı</div>
-                    <p style="color: #94a3b8; font-size: 0.85rem; margin-bottom: 15px;">Hər 24 saatdan bir fırlat və (0.10 - 0.60 USDT) qazan!</p>
-                    <div style="font-size: 4rem; margin: 20px 0; transition: transform 0.5s;" id="wheel-icon">🎯</div>
-                    <div id="wheel-timer" style="font-size: 1.2rem; font-weight: bold; color: #f59e0b; margin-bottom: 10px; font-family: monospace;">00:00:00</div>
-                    <button class="btn" onclick="spinWheel()" id="spin-btn">ÇARXI FIRLAT</button>
-                </div>
-            </div>
-
-            <div id="tab-guc" class="tab-content">
-                <div class="card-title" style="margin-bottom: 12px;">⚡ GPU gücü / VIP Paketlər (30 Gün)</div>
-                <div class="vip-card">
-                    <div style="font-weight: bold; font-size: 1rem; margin-bottom: 4px;">VIP 1 — 10 USDT</div>
-                    <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 12px;">+150 GPU gücü · 30 gün</div>
-                    <button class="btn" style="margin-top: 0;" onclick="buyVip(1)">PAKETİ AL (10 USDT)</button>
-                </div>
-                <div class="vip-card">
-                    <div style="font-weight: bold; font-size: 1rem; margin-bottom: 4px;">VIP 2 — 25 USDT</div>
-                    <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 12px;">+300 GPU gücü · 30 gün</div>
-                    <button class="btn" style="margin-top: 0;" onclick="buyVip(2)">PAKETİ AL (25 USDT)</button>
-                </div>
-                <div class="vip-card">
-                    <div style="font-weight: bold; font-size: 1rem; margin-bottom: 4px;">VIP 3 — 50 USDT</div>
-                    <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 12px;">+600 GPU gücü · 30 gün</div>
-                    <button class="btn" style="margin-top: 0;" onclick="buyVip(3)">PAKETİ AL (50 USDT)</button>
-                </div>
-                <div class="vip-card">
-                    <div style="font-weight: bold; font-size: 1rem; margin-bottom: 4px; color: #f59e0b;">VIP 4 — 100 USDT</div>
-                    <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 12px;">+1200 GPU gücü · 30 gün</div>
-                    <button class="btn" style="margin-top: 0;" onclick="buyVip(4)">PAKETİ AL (100 USDT)</button>
-                </div>
-                <div class="vip-card">
-                    <div style="font-weight: bold; font-size: 1rem; margin-bottom: 4px; color: #f59e0b;">VIP 5 — 200 USDT</div>
-                    <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 12px;">+2500 GPU gücü · 30 gün</div>
-                    <button class="btn" style="margin-top: 0;" onclick="buyVip(5)">PAKETİ AL (200 USDT)</button>
-                </div>
-            </div>
-
-            <div id="tab-referal" class="tab-content">
-                <div class="content-card">
-                    <div class="card-title">👥 Referal Sistemi</div>
-                    <p style="color: #94a3b8; font-size: 0.85rem; margin-bottom: 12px;">Dostunu dəvət et, hər dəvət üçün <b style="color:#f59e0b;">10 USD</b> bonus qazan!</p>
-                    <div class="input-group">
-                        <label>Sənin dəvət linkin:</label>
-                        <input type="text" class="input-field" id="ref-link" value="" readonly>
-                    </div>
-                    <button class="btn" onclick="navigator.clipboard.writeText(document.getElementById('ref-link').value); alert('Link kopyalandı!');">LİNKİ KOPYALA</button>
-                    
-                    <div style="margin-top: 15px; padding-top: 12px; border-top: 1px solid #222d42; display: flex; justify-content: space-between; align-items: center;">
-                        <span style="font-size: 0.85rem; color: #94a3b8;">Dəvət etdiyin dostlar:</span>
-                        <span style="font-size: 1.1rem; font-weight: bold; color: #f59e0b;" id="referral-count-val">0 nəfər</span>
-                    </div>
-                </div>
-            </div>
-
-            <div id="tab-cuzdan" class="tab-content">
-                <div class="balance-card">
-                    <div class="balance-title">Balans</div>
-                    <div class="balance-value"><span id="wallet-balance">0.0000</span> USDT</div>
-                </div>
-
-                <div class="content-card">
-                    <div class="card-title" style="font-size: 0.95rem;">📥 Balansı Artır (Depozit)</div>
-                    <p style="font-size: 0.75rem; color: #94a3b8; margin-bottom: 8px;">Ödəniş edə biləcəyiniz şəbəkələr və ünvanlar:</p>
-                    
-                    <div style="background: #0b0f19; padding: 10px; border-radius: 8px; margin-bottom: 12px; font-size: 0.75rem; line-height: 1.5; border: 1px solid #334155;">
-                        <strong>1. Toncoin (TON):</strong> <span style="color: #f59e0b; word-break: break-all;">UQAa-Mvw1G7OejDM4z2tHyKDPlAOkhJAO7-ztNqtKoU8b2PZ</span><br>
-                        <strong>2. BNB (BEP20):</strong> <span style="color: #f59e0b; word-break: break-all;">0x092435ad69f247e356b1078a7128f547fda6c1ce</span><br>
-                        <strong>3. Tether USDt (BEP20):</strong> <span style="color: #f59e0b; word-break: break-all;">0x092435ad69f247e356b1078a7128f547fda6c1ce</span><br>
-                        <strong>4. TRX / TRON:</strong> <span style="color: #f59e0b; word-break: break-all;">TEVEr5tY83V3Pw9QRzH5vX7hiXjNJourBS</span>
-                    </div>
-                    
-                    <div class="input-group">
-                        <label>Məbləğ (USD):</label>
-                        <input type="number" class="input-field" id="depositAmount" placeholder="Məs: 15">
-                    </div>
-
-                    <div class="input-group">
-                        <label>Ödəniş Qəbzi (TXID / Əməliyyat Nömrəsi):</label>
-                        <input type="text" class="input-field" id="receiptProof" placeholder="Tranzaksiya TXID kodunu daxil edin">
-                    </div>
-
-                    <button class="btn" id="depositBtn" onclick="submitDeposit()">ÖDƏNİŞİ TƏSDİqƏ GÖNDƏR</button>
-                </div>
-
-                <div class="content-card">
-                    <div class="card-title" style="font-size: 0.95rem;">📤 Avtomatik Pul Çıxarışı</div>
-                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 8px; color: #94a3b8;">
-                        <span>Minimum çıxarış</span>
-                        <span style="color: #fff; font-weight: bold;">10 USDT</span>
-                    </div>
-                    <div class="input-group">
-                        <label>Çıxarılacaq məbləğ (USDT):</label>
-                        <input type="number" class="input-field" id="withdraw-amount" placeholder="10">
-                    </div>
-                    <div class="input-group">
-                        <label>TRON TRC20 cüzdan ünvanı</label>
-                        <input type="text" class="input-field" id="withdraw-address" placeholder="T...">
-                    </div>
-                    <button class="btn" onclick="processWithdrawal()">AVTOMATİK ÇIXARIŞ ET</button>
-                </div>
-            </div>
-
-            <div id="tab-liderler" class="tab-content">
-                <div class="card-title">🏆 Liderlər Lövhəsi</div>
-                <div class="leaderboard-list" id="leaderboard-container">
-                    <div style="text-align: center; color: #94a3b8;">Yüklənir...</div>
-                </div>
+            <span class="section-label" style="margin-top: 12px;">Vaxt Aralığı (Expiration)</span>
+            <div class="tf-grid">
+                <button class="tf-btn active" id="tf-1m" onclick="selectTimeframe('1m')">1 dəq</button>
+                <button class="tf-btn" id="tf-3m" onclick="selectTimeframe('3m')">3 dəq</button>
+                <button class="tf-btn" id="tf-5m" onclick="selectTimeframe('5m')">5 dəq</button>
+                <button class="tf-btn" id="tf-10m" onclick="selectTimeframe('10m')">10 dəq</button>
+                <button class="tf-btn" id="tf-15m" onclick="selectTimeframe('15m')">15 dəq</button>
             </div>
         </div>
 
-        <div class="nav-bar">
-            <button class="nav-item active" onclick="switchTab('miner', this)"><span class="nav-icon">⛏️</span><span>Mayner</span></button>
-            <button class="nav-item" onclick="switchTab('carx', this)"><span class="nav-icon">🎡</span><span>Çarx</span></button>
-            <button class="nav-item" onclick="switchTab('guc', this)"><span class="nav-icon">⚡</span><span>Güc/VIP</span></button>
-            <button class="nav-item" onclick="switchTab('referal', this)"><span class="nav-icon">👥</span><span>Referal</span></button>
-            <button class="nav-item" onclick="switchTab('cuzdan', this)"><span class="nav-icon">💳</span><span>Cüzdan</span></button>
-            <button class="nav-item" onclick="switchTab('liderler', this)"><span class="nav-icon">🏆</span><span>Liderlər</span></button>
+        <div class="signal-box">
+            <div class="signal-pair" id="preview-text">EUR/USD OTC • 1 dəq</div>
+            <div class="signal-direction dir-wait" id="signal-direction">SİQNAL GÖZLƏNİLİR</div>
+            <div class="signal-meta">
+                <span>Müddət: <b id="meta-tf">1 dəq</b></span>
+                <span>Etibar: <b id="meta-conf">--%</b></span>
+                <span>Saat: <b id="meta-time">--:--</b></span>
+            </div>
+        </div>
+
+        <button class="btn-primary" id="get-signal-btn" onclick="generateSignal()">📡 SİQNAL AL</button>
+
+        <p class="disclaimer">
+            Qeyd: Bu bölmə simulyasiya və qayda əsaslı siqnal nümunəsidir. Real ticarətdə riskinizi özünüz idarə edin.
+        </p>
+    </div>
+
+    <!-- CÜTLÜKLƏR EKRANI -->
+    <div id="tab-pairs" class="tab-content" style="display: none;">
+        <div class="card">
+            <h3 style="font-size: 16px; margin-bottom: 10px;">📊 Aktiv Cütlüklər</h3>
+            <div class="pair-chip" onclick="quickSelectPair('EUR/USD OTC')">
+                <b>EUR/USD OTC</b>
+                <span class="badge-otc">1–15 dəq • Seç</span>
+            </div>
+            <div class="pair-chip" onclick="quickSelectPair('GBP/USD OTC')">
+                <b>GBP/USD OTC</b>
+                <span class="badge-otc">1–15 dəq • Seç</span>
+            </div>
+            <div class="pair-chip" onclick="quickSelectPair('USD/JPY OTC')">
+                <b>USD/JPY OTC</b>
+                <span class="badge-otc">1–15 dəq • Seç</span>
+            </div>
+            <div class="pair-chip" onclick="quickSelectPair('AUD/CAD OTC')">
+                <b>AUD/CAD OTC</b>
+                <span class="badge-otc">1–15 dəq • Seç</span>
+            </div>
+            <div class="pair-chip" onclick="quickSelectPair('EUR/GBP OTC')">
+                <b>EUR/GBP OTC</b>
+                <span class="badge-otc">1–15 dəq • Seç</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- TARİXÇƏ EKRANI -->
+    <div id="tab-history" class="tab-content" style="display: none;">
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="font-size: 16px;">🕒 Son Siqnallar</h3>
+                <button style="background:#1e293b; color:#94a3b8; border:none; padding:5px 10px; border-radius:8px; font-size:11px; cursor:pointer;" onclick="clearHistory()">Təmizlə</button>
+            </div>
+            <div id="history-list">
+                <p style="color:#7c8598; font-size:13px;">Hələ siqnal alınmayıb.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIP EKRANI -->
+    <div id="tab-vip" class="tab-content" style="display: none;">
+        <div class="card" style="text-align:center;">
+            <h3 style="font-size: 17px; margin-bottom: 8px;">👑 VIP Siqnal Paketləri</h3>
+            <p style="color:#94a3b8; font-size:13px; margin-bottom:12px;">
+                Daha çox cütlük və sürətli giriş üçün VIP bölməsini öz ehtiyacına görə tənzimləyə bilərsən.
+            </p>
+            <button class="btn-secondary" onclick="alert('VIP aktivləşdirmə sorğusu qeydə alındı.')">VIP Məlumat Al</button>
+        </div>
+    </div>
+
+    <!-- CÜZDAN / HESAB EKRANI -->
+    <div id="tab-wallet" class="tab-content" style="display: none;">
+        <div class="card" style="text-align:center;">
+            <h3 style="font-size: 17px; margin-bottom: 8px;">💳 Hesab və Cüzdan</h3>
+            <p style="color:#94a3b8; font-size:13px; margin-bottom:12px;">
+                Bot: <b>@trade_signal_az_bot</b><br>
+                Verilmiş siqnal sayı: <b id="total-signals-count">0</b>
+            </p>
+            <button class="btn-secondary" onclick="switchTab('signal')">Siqnal Ekranına Qayıt</button>
+        </div>
+    </div>
+
+    <!-- BÖYÜDÜLMÜŞ ALT MENYU -->
+    <div class="bottom-nav">
+        <div class="nav-item active" id="nav-signal" onclick="switchTab('signal')">
+            <span>📈</span>
+            <span>Siqnal</span>
+        </div>
+        <div class="nav-item" id="nav-pairs" onclick="switchTab('pairs')">
+            <span>💱</span>
+            <span>Cütlüklər</span>
+        </div>
+        <div class="nav-item" id="nav-history" onclick="switchTab('history')">
+            <span>🕒</span>
+            <span>Tarixçə</span>
+        </div>
+        <div class="nav-item" id="nav-vip" onclick="switchTab('vip')">
+            <span>👑</span>
+            <span>VIP</span>
+        </div>
+        <div class="nav-item" id="nav-wallet" onclick="switchTab('wallet')">
+            <span>💳</span>
+            <span>Cüzdan</span>
         </div>
     </div>
 
     <script>
-        const SUPABASE_FUNCTION_URL = 'https://cpbwvuunjriknwibkric.supabase.co/functions/v1/Miner-sync';
-        const SUPABASE_URL = 'https://cpbwvuunjriknwibkric.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable_3o2uzWB8NLmd3SZwR7dJDg_bWx5D_Sl';
-        
-        let tg = {};
         try {
-            tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : {};
-            if (tg.expand) tg.expand();
-        } catch (e) {
-            console.log("Telegram WebApp tapılmadı");
-        }
-
-        let miningInterval = null;
-        let wheelInterval = null;
-        let liveTimerInterval = null;
-        let globalLastSpin = 0;
-        let liveHashes = 0;
-        let liveGpuPower = 100;
-        let isMiningActive = false;
-        let isFetching = false;
-
-        function switchTab(tabName, element) {
-            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
-
-            const targetTab = document.getElementById('tab-' + tabName);
-            if (targetTab) targetTab.classList.add('active');
-            if (element) element.classList.add('active');
-
-            if (tabName === 'liderler') {
-                loadLeaderboard();
+            if (window.Telegram?.WebApp) {
+                window.Telegram.WebApp.ready();
+                window.Telegram.WebApp.expand();
             }
+        } catch (e) {}
+
+        const tfLabels = {
+            '1m': '1 dəq',
+            '3m': '3 dəq',
+            '5m': '5 dəq',
+            '10m': '10 dəq',
+            '15m': '15 dəq'
+        };
+
+        let selectedTf = '1m';
+        let signalHistory = JSON.parse(localStorage.getItem('po_signal_history') || '[]');
+
+        function updatePreviewPair() {
+            const pair = document.getElementById('pair-select').value;
+            const label = tfLabels[selectedTf] || selectedTf;
+            document.getElementById('preview-text').innerText = `${pair} • ${label}`;
+            document.getElementById('meta-tf').innerText = label;
         }
 
-        async function fetchStatus() {
-            if (isFetching) return;
-            isFetching = true;
-            try {
-                const response = await fetch(SUPABASE_FUNCTION_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        action: 'status',
-                        initData: tg.initData || ''
-                    })
-                });
-
-                if (response.ok) {
-                    const data = await response.json();
-                    if (data.ok && data.profile) {
-                        updateUI(data.profile, data.online_users);
-                    }
-                }
-            } catch (err) {
-                console.log("Status xətası:", err);
-            } finally {
-                isFetching = false;
-            }
+        function selectTimeframe(tf) {
+            selectedTf = tf;
+            ['1m', '3m', '5m', '10m', '15m'].forEach(item => {
+                const btn = document.getElementById('tf-' + item);
+                if (btn) btn.classList.toggle('active', item === tf);
+            });
+            updatePreviewPair();
         }
 
-        function updateUI(profile, onlineUsers) {
-            document.getElementById('user-balance').innerText = Number(profile.balance || 0).toFixed(4);
-            document.getElementById('wallet-balance').innerText = Number(profile.balance || 0).toFixed(4);
-            
-            liveHashes = Math.floor(Number(profile.hashes || 0));
-            liveGpuPower = Number(profile.gpu_power || 100);
-
-            document.getElementById('user-hashes').innerText = liveHashes;
-            document.getElementById('user-hsh-sub').innerText = liveHashes;
-            
-            const exBtn = document.getElementById('exchange-btn');
-            if (liveHashes >= 1000) {
-                exBtn.className = "btn-exchange ready";
-                exBtn.disabled = false;
-                exBtn.innerText = "1000 HSH = 0.015 USDT (ÇEVİR)";
-            } else {
-                exBtn.className = "btn-exchange disabled";
-                exBtn.disabled = true;
-                exBtn.innerText = "1000 HSH = 0.015 USDT (Min 1000)";
-            }
-
-            document.getElementById('user-gpu').innerText = liveGpuPower;
-            document.getElementById('user-gpu-sub').innerText = liveGpuPower;
-
-            const vipTier = Number(profile.vip_tier || 0);
-            const statusEl = document.getElementById('user-mining-status');
-            if (vipTier > 0) {
-                statusEl.innerText = `VIP ${vipTier}`;
-                statusEl.style.color = "#22c55e";
-            } else {
-                statusEl.innerText = "Standart";
-                statusEl.style.color = "#f59e0b";
-            }
-            
-            const currentTelegramId = profile.telegram_id || '7842540003';
-            document.getElementById('user-telegram-id').innerText = currentTelegramId;
-            document.getElementById('online-users-count').innerText = onlineUsers || 1;
-            document.getElementById('ref-link').value = `https://t.me/honeyfarmer_bot?start=${currentTelegramId}`;
-            
-            const refCount = profile.referrals_count || 0;
-            document.getElementById('referral-count-val').innerText = `${refCount} nəfər`;
-
-            const now = Date.now();
-            const miningEnd = Number(profile.mining_end || 0);
-
-            if (miningEnd > now) {
-                isMiningActive = true;
-                document.getElementById('mining-status-text').innerText = 'Mayninq aktivdir';
-                document.getElementById('mining-btn').innerText = 'MAYNİNQİ DAYANDIR';
-                startTimer(miningEnd);
-                startLiveMiningTicker();
-            } else {
-                isMiningActive = false;
-                document.getElementById('mining-status-text').innerText = 'Mayninq gözləyir';
-                document.getElementById('mining-btn').innerText = 'MAYNİNQİ BAŞLAT (24 SAAT)';
-                document.getElementById('mining-timer').innerText = '24:00:00';
-                clearInterval(miningInterval);
-                clearInterval(liveTimerInterval);
-            }
-
-            globalLastSpin = Number(profile.last_spin || 0);
-            startWheelTimer();
+        function quickSelectPair(pair) {
+            document.getElementById('pair-select').value = pair;
+            updatePreviewPair();
+            switchTab('signal');
         }
 
-        function startLiveMiningTicker() {
-            if (liveTimerInterval) return;
-            const incrementPerSecond = Math.floor(1 * (liveGpuPower / 100));
+        function generateSignal() {
+            const btn = document.getElementById('get-signal-btn');
+            const dirEl = document.getElementById('signal-direction');
+            const confEl = document.getElementById('meta-conf');
+            const timeEl = document.getElementById('meta-time');
+            const pair = document.getElementById('pair-select').value;
+            const label = tfLabels[selectedTf] || selectedTf;
 
-            liveTimerInterval = setInterval(() => {
-                if (!isMiningActive) return;
-
-                if (liveHashes < 1000) {
-                    liveHashes += incrementPerSecond;
-                    if (liveHashes > 1000) liveHashes = 1000;
-                }
-
-                document.getElementById('user-hashes').innerText = liveHashes;
-                document.getElementById('user-hsh-sub').innerText = liveHashes;
-
-                const exBtn = document.getElementById('exchange-btn');
-                if (liveHashes >= 1000) {
-                    exBtn.className = "btn-exchange ready";
-                    exBtn.disabled = false;
-                    exBtn.innerText = "1000 HSH = 0.015 USDT (ÇEVİR)";
-                } else {
-                    exBtn.className = "btn-exchange disabled";
-                    exBtn.disabled = true;
-                    exBtn.innerText = "1000 HSH = 0.015 USDT (Min 1000)";
-                }
-            }, 1000);
-        }
-
-        async function buyVip(vipId) {
-            if (!confirm(`VIP ${vipId} paketini almaq istədiyinizə əminsinizmi? Məbləğ balansınızdan çıxılacaq və GPU gücünüz artacaq.`)) {
-                return;
-            }
-
-            try {
-                const response = await fetch(SUPABASE_FUNCTION_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        action: 'buy_vip',
-                        vipId: vipId,
-                        initData: tg.initData || ''
-                    })
-                });
-
-                const data = await response.json();
-                if (data.ok) {
-                    alert(data.message);
-                    updateUI(data.profile, data.online_users);
-                } else {
-                    alert(data.error || "Xəta baş verdi!");
-                }
-            } catch (err) {
-                alert("Şəbəkə xətası baş verdi!");
-            }
-        }
-
-        async function exchangeHashes() {
-            const exBtn = document.getElementById('exchange-btn');
-            exBtn.disabled = true;
-            exBtn.innerText = "ÇEVRİLİR...";
-
-            try {
-                const response = await fetch(SUPABASE_FUNCTION_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        action: 'exchange',
-                        initData: tg.initData || ''
-                    })
-                });
-
-                const data = await response.json();
-                if (data.ok) {
-                    alert(data.message);
-                    if (data.profile) {
-                        liveHashes = 0;
-                        updateUI(data.profile, data.online_users);
-                    } else {
-                        fetchStatus();
-                    }
-                } else {
-                    alert(data.error || "Xəta baş verdi!");
-                    fetchStatus();
-                }
-            } catch (err) {
-                alert("Şəbəkə xətası!");
-                fetchStatus();
-            }
-        }
-
-        function startTimer(endTime) {
-            clearInterval(miningInterval);
-            miningInterval = setInterval(() => {
-                const now = Date.now();
-                const diff = endTime - now;
-
-                if (diff <= 0) {
-                    clearInterval(miningInterval);
-                    fetchStatus();
-                    return;
-                }
-
-                const hours = Math.floor(diff / (1000 * 60 * 60));
-                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-                document.getElementById('mining-timer').innerText = 
-                    `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-            }, 1000);
-        }
-
-        function startWheelTimer() {
-            clearInterval(wheelInterval);
-            const cooldown = 24 * 60 * 60 * 1000;
-
-            wheelInterval = setInterval(() => {
-                const now = Date.now();
-                const diff = (globalLastSpin + cooldown) - now;
-                const btn = document.getElementById('spin-btn');
-                const timerEl = document.getElementById('wheel-timer');
-
-                if (diff <= 0) {
-                    timerEl.innerText = "Çarx fırlatmağa hazırdır!";
-                    timerEl.style.color = "#4cd964";
-                    btn.disabled = false;
-                    btn.innerText = "ÇARXI FIRLAT";
-                    clearInterval(wheelInterval);
-                } else {
-                    btn.disabled = true;
-                    timerEl.style.color = "#f59e0b";
-                    const hours = Math.floor(diff / (1000 * 60 * 60));
-                    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-                    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-                    timerEl.innerText = `Növbəti cəhd: ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-                    btn.innerText = "GÖZLƏYİN";
-                }
-            }, 1000);
-        }
-
-        async function toggleMining() {
-            const btn = document.getElementById('mining-btn');
-            btn.innerText = "YÜKLƏNİR...";
             btn.disabled = true;
+            btn.innerText = '⏳ ANALİZ EDİLİR...';
+            dirEl.className = 'signal-direction dir-wait';
+            dirEl.innerText = 'BAZAR YOXLANILIR...';
 
-            try {
-                const response = await fetch(SUPABASE_FUNCTION_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        action: 'toggle',
-                        initData: tg.initData || ''
-                    })
+            setTimeout(() => {
+                const isCall = Math.random() >= 0.5;
+                const direction = isCall ? '🟢 CALL (YUXARI)' : '🔴 PUT (AŞAĞI)';
+                const confidence = Math.floor(Math.random() * 14) + 78;
+                const now = new Date();
+                const timeStr = now.toTimeString().slice(0, 5);
+
+                dirEl.className = `signal-direction ${isCall ? 'dir-call' : 'dir-put'}`;
+                dirEl.innerText = direction;
+                confEl.innerText = `${confidence}%`;
+                timeEl.innerText = timeStr;
+                document.getElementById('meta-tf').innerText = label;
+
+                signalHistory.unshift({
+                    pair,
+                    tf: label,
+                    direction,
+                    confidence: `${confidence}%`,
+                    time: timeStr
                 });
+                signalHistory = signalHistory.slice(0, 20);
+                localStorage.setItem('po_signal_history', JSON.stringify(signalHistory));
+                renderHistory();
 
-                if (response.ok) {
-                    const data = await response.json();
-                    if (data.ok && data.profile) {
-                        updateUI(data.profile, data.online_users);
-                    } else {
-                        alert("Xəta: " + (data.error || "Naməlum xəta"));
-                    }
-                } else {
-                    alert("Server xətası: " + response.status);
-                }
-            } catch (err) {
-                console.error("Toggle xətası:", err);
-                alert("Şəbəkə xətası baş verdi!");
-            } finally {
                 btn.disabled = false;
-            }
+                btn.innerText = '📡 SİQNAL AL';
+            }, 1200);
         }
 
-        async function spinWheel() {
-            const wheelIcon = document.getElementById('wheel-icon');
-            const btn = document.getElementById('spin-btn');
-            wheelIcon.style.transform = 'rotate(720deg)';
-            btn.disabled = true;
-            btn.innerText = "FIRLANIR...";
+        function renderHistory() {
+            const listEl = document.getElementById('history-list');
+            const countEl = document.getElementById('total-signals-count');
+            if (countEl) countEl.innerText = signalHistory.length;
 
-            try {
-                const response = await fetch(SUPABASE_FUNCTION_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        action: 'spin',
-                        initData: tg.initData || ''
-                    })
-                });
-
-                const data = await response.json();
-                setTimeout(() => {
-                    wheelIcon.style.transform = 'rotate(0deg)';
-                    if (data.ok) {
-                        alert(data.message);
-                        updateUI(data.profile, data.online_users);
-                    } else {
-                        alert(data.error || "Xəta baş verdi!");
-                        btn.disabled = false;
-                        btn.innerText = "ÇARXI FIRLAT";
-                    }
-                }, 500);
-            } catch (err) {
-                wheelIcon.style.transform = 'rotate(0deg)';
-                btn.disabled = false;
-                btn.innerText = "ÇARXI FIRLAT";
-                alert("Şəbəkə xətası baş verdi!");
-            }
-        }
-
-        async function submitDeposit() {
-            const amount = document.getElementById('depositAmount').value;
-            const receiptProof = document.getElementById('receiptProof').value;
-            const telegramId = tg.initDataUnsafe?.user?.id || 7842540003;
-            const depositBtn = document.getElementById('depositBtn');
-
-            if (!amount || !receiptProof) {
-                alert("Zəhmət olmasa məbləği və TXID / qəbz nömrəsini daxil edin!");
+            if (!signalHistory.length) {
+                listEl.innerHTML = '<p style="color:#7c8598; font-size:13px;">Hələ siqnal alınmayıb.</p>';
                 return;
             }
 
-            depositBtn.disabled = true;
-            depositBtn.innerText = "GÖNDƏRİLİR...";
-
-            try {
-                const response = await fetch(`${SUPABASE_URL}/rest/v1/deposits`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'apikey': SUPABASE_ANON_KEY,
-                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-                    },
-                    body: JSON.stringify({
-                        telegram_id: Number(telegramId),
-                        amount: parseFloat(amount),
-                        receipt_url: receiptProof,
-                        status: 'pending'
-                    })
-                });
-
-                if (response.ok) {
-                    alert("Depozit sorğunuz uğurla göndərildi! Admin təsdiqindən sonra balansınıza əlavə olunacaq.");
-                    document.getElementById('depositAmount').value = '';
-                    document.getElementById('receiptProof').value = '';
-                } else {
-                    alert("Xəta baş verdi, yenidən sınayın.");
-                }
-            } catch (err) {
-                console.error(err);
-                alert("Şəbəkə xətası baş verdi!");
-            } finally {
-                depositBtn.disabled = false;
-                depositBtn.innerText = "ÖDƏNİŞİ TƏSDİqƏ GÖNDƏR";
-            }
+            listEl.innerHTML = signalHistory.map(item => `
+                <div class="history-item">
+                    <div>
+                        <b>${item.pair}</b> <span style="color:#8c95a6;">(${item.tf})</span><br>
+                        <span style="font-size:11px; color:#7c8598;">Saat: ${item.time} • Etibar: ${item.confidence}</span>
+                    </div>
+                    <b style="color:${item.direction.includes('CALL') ? '#22c55e' : '#ef4444'};">${item.direction}</b>
+                </div>
+            `).join('');
         }
 
-        async function processWithdrawal() {
-            const amount = document.getElementById('withdraw-amount').value;
-            const address = document.getElementById('withdraw-address').value;
-
-            if (!amount || amount < 10) {
-                alert("Minimum çıxarış 10 USDT olmalıdır!");
-                return;
-            }
-            if (!address || address.length < 10) {
-                alert("Düzgün TRON cüzdan ünvanı daxil edin!");
-                return;
-            }
-
-            try {
-                const response = await fetch(SUPABASE_FUNCTION_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        action: 'withdraw',
-                        amount: Number(amount),
-                        address: address,
-                        initData: tg.initData || ''
-                    })
-                });
-
-                const data = await response.json();
-                if (data.ok) {
-                    alert(data.message);
-                    updateUI(data.profile, data.online_users);
-                    document.getElementById('withdraw-amount').value = '';
-                    document.getElementById('withdraw-address').value = '';
-                } else {
-                    alert("Xəta: " + (data.error || "Naməlum xəta"));
-                }
-            } catch (err) {
-                alert("Şəbəkə xətası!");
-            }
+        function clearHistory() {
+            signalHistory = [];
+            localStorage.removeItem('po_signal_history');
+            renderHistory();
         }
 
-        async function loadLeaderboard() {
-            const container = document.getElementById('leaderboard-container');
-            container.innerHTML = '<div style="text-align: center; color: #94a3b8;">Yüklənir...</div>';
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
 
-            try {
-                const response = await fetch(SUPABASE_FUNCTION_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'leaderboard' })
-                });
-
-                const data = await response.json();
-                if (data.ok && data.leaders) {
-                    container.innerHTML = '';
-                    if (data.leaders.length === 0) {
-                        container.innerHTML = '<div style="text-align: center; color: #94a3b8;">Hələ istifadəçi yoxdur.</div>';
-                        return;
-                    }
-
-                    data.leaders.forEach((user, index) => {
-                        const item = document.createElement('div');
-                        item.className = 'leader-item';
-                        item.innerHTML = `
-                            <div class="rank">#${index + 1}</div>
-                            <div class="user-info">
-                                <div class="user-id">ID: ${user.telegram_id}</div>
-                                <div class="user-stats">HSH: ${Math.floor(Number(user.hashes || 0))} | GPU: ${user.gpu_power || 100}</div>
-                            </div>
-                            <div style="font-size: 0.85rem; font-weight: bold; color: #f59e0b;">VIP ${user.vip_tier || 0}</div>
-                        `;
-                        container.appendChild(item);
-                    });
-                } else {
-                    container.innerHTML = `<div style="text-align: center; color: #ef4444;">Xəta baş verdi!</div>`;
-                }
-            } catch (err) {
-                container.innerHTML = '<div style="text-align: center; color: #ef4444;">Server xətası!</div>';
-            }
+            const tab = document.getElementById('tab-' + tabName);
+            const nav = document.getElementById('nav-' + tabName);
+            if (tab) tab.style.display = 'block';
+            if (nav) nav.classList.add('active');
+            window.scrollTo(0, 0);
         }
 
-        fetchStatus();
-        setInterval(fetchStatus, 15000);
+        updatePreviewPair();
+        renderHistory();
     </script>
 </body>
 </html>

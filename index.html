@@ -160,6 +160,74 @@
             cursor: pointer;
             margin-top: 8px;
         }
+        .dominant-panel {
+            margin-top: 12px;
+            background: linear-gradient(145deg, #121826, #0d111a);
+            border: 1px solid #263147;
+            border-radius: 15px;
+            padding: 14px;
+        }
+        .dominant-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .dominant-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #93c5fd;
+            letter-spacing: 0.3px;
+        }
+        .dominant-badge {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background-color: #1e293b;
+            color: #e2e8f0;
+        }
+        .dominant-badge.call {
+            background-color: rgba(34, 197, 94, 0.16);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.35);
+        }
+        .dominant-badge.put {
+            background-color: rgba(239, 68, 68, 0.16);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+        .dominant-main {
+            font-size: 17px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+        .ratio-bar {
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background-color: #ef4444;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .ratio-call-fill {
+            height: 100%;
+            width: 50%;
+            background-color: #22c55e;
+            transition: width 0.35s ease;
+        }
+        .ratio-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .dominant-note {
+            margin-top: 8px;
+            font-size: 11px;
+            color: #94a3b8;
+            line-height: 1.4;
+        }
         .disclaimer {
             font-size: 11px;
             color: #7c8598;
@@ -243,14 +311,8 @@
     <!-- ƏSAS SİQNAL EKRANI -->
     <div id="tab-signal" class="tab-content" style="display: block;">
         <div class="card">
-            <label class="section-label" for="pair-select">Valyuta Cütlüyünü Seç</label>
-            <select id="pair-select" class="pair-select" onchange="updatePreviewPair()">
-                <option value="EUR/USD OTC">EUR/USD OTC</option>
-                <option value="GBP/USD OTC">GBP/USD OTC</option>
-                <option value="USD/JPY OTC">USD/JPY OTC</option>
-                <option value="AUD/CAD OTC">AUD/CAD OTC</option>
-                <option value="EUR/GBP OTC">EUR/GBP OTC</option>
-            </select>
+            <label class="section-label" for="pair-select">Valyuta Cütlüyünü Seç (20 Cütlük)</label>
+            <select id="pair-select" class="pair-select" onchange="updatePreviewPair()"></select>
 
             <span class="section-label" style="margin-top: 12px;">Vaxt Aralığı (Expiration)</span>
             <div class="tf-grid">
@@ -274,6 +336,27 @@
 
         <button class="btn-primary" id="get-signal-btn" onclick="generateSignal()">📡 SİQNAL AL</button>
 
+        <!-- AŞAĞIDA ƏN YÜKSƏK FAİZ PANELİ -->
+        <div class="dominant-panel" id="dominant-panel">
+            <div class="dominant-header">
+                <span class="dominant-title">📊 ƏN YÜKSƏK FAİZLİ İSTİQAMƏT</span>
+                <span class="dominant-badge" id="dominant-badge">GÖZLƏNİLİR</span>
+            </div>
+            <div class="dominant-main" id="dominant-summary">
+                Siqnal aldıqdan sonra hansı tərəfin faizi üstündür avtomatik burada görünəcək.
+            </div>
+            <div class="ratio-bar">
+                <div class="ratio-call-fill" id="ratio-call-fill" style="width: 50%;"></div>
+            </div>
+            <div class="ratio-labels">
+                <span style="color:#4ade80;" id="call-pct-label">YUXARI: 50%</span>
+                <span style="color:#f87171;" id="put-pct-label">AŞAĞI: 50%</span>
+            </div>
+            <div class="dominant-note" id="dominant-note">
+                Üstünlük: -- • Simulyasiya və qayda əsaslı göstərici.
+            </div>
+        </div>
+
         <p class="disclaimer">
             Qeyd: Bu bölmə simulyasiya və qayda əsaslı siqnal nümunəsidir. Real ticarətdə riskinizi özünüz idarə edin.
         </p>
@@ -282,27 +365,8 @@
     <!-- CÜTLÜKLƏR EKRANI -->
     <div id="tab-pairs" class="tab-content" style="display: none;">
         <div class="card">
-            <h3 style="font-size: 16px; margin-bottom: 10px;">📊 Aktiv Cütlüklər</h3>
-            <div class="pair-chip" onclick="quickSelectPair('EUR/USD OTC')">
-                <b>EUR/USD OTC</b>
-                <span class="badge-otc">1–15 dəq • Seç</span>
-            </div>
-            <div class="pair-chip" onclick="quickSelectPair('GBP/USD OTC')">
-                <b>GBP/USD OTC</b>
-                <span class="badge-otc">1–15 dəq • Seç</span>
-            </div>
-            <div class="pair-chip" onclick="quickSelectPair('USD/JPY OTC')">
-                <b>USD/JPY OTC</b>
-                <span class="badge-otc">1–15 dəq • Seç</span>
-            </div>
-            <div class="pair-chip" onclick="quickSelectPair('AUD/CAD OTC')">
-                <b>AUD/CAD OTC</b>
-                <span class="badge-otc">1–15 dəq • Seç</span>
-            </div>
-            <div class="pair-chip" onclick="quickSelectPair('EUR/GBP OTC')">
-                <b>EUR/GBP OTC</b>
-                <span class="badge-otc">1–15 dəq • Seç</span>
-            </div>
+            <h3 style="font-size: 16px; margin-bottom: 10px;">📊 Aktiv Cütlüklər (20)</h3>
+            <div id="pairs-list"></div>
         </div>
     </div>
 
@@ -336,6 +400,7 @@
             <h3 style="font-size: 17px; margin-bottom: 8px;">💳 Hesab və Cüzdan</h3>
             <p style="color:#94a3b8; font-size:13px; margin-bottom:12px;">
                 Bot: <b>@trade_signal_az_bot</b><br>
+                Aktiv cütlük sayı: <b>20</b><br>
                 Verilmiş siqnal sayı: <b id="total-signals-count">0</b>
             </p>
             <button class="btn-secondary" onclick="switchTab('signal')">Siqnal Ekranına Qayıt</button>
@@ -374,6 +439,29 @@
             }
         } catch (e) {}
 
+        const pairsList = [
+            'EUR/USD OTC',
+            'GBP/USD OTC',
+            'USD/JPY OTC',
+            'AUD/CAD OTC',
+            'EUR/GBP OTC',
+            'USD/CHF OTC',
+            'NZD/USD OTC',
+            'USD/CAD OTC',
+            'EUR/JPY OTC',
+            'GBP/JPY OTC',
+            'AUD/JPY OTC',
+            'CHF/JPY OTC',
+            'EUR/CHF OTC',
+            'GBP/CHF OTC',
+            'EUR/AUD OTC',
+            'GBP/AUD OTC',
+            'AUD/USD OTC',
+            'NZD/JPY OTC',
+            'CAD/JPY OTC',
+            'EUR/NZD OTC'
+        ];
+
         const tfLabels = {
             '1m': '1 dəq',
             '3m': '3 dəq',
@@ -384,6 +472,24 @@
 
         let selectedTf = '1m';
         let signalHistory = JSON.parse(localStorage.getItem('po_signal_history') || '[]');
+
+        function populatePairs() {
+            const selectEl = document.getElementById('pair-select');
+            const listEl = document.getElementById('pairs-list');
+
+            selectEl.innerHTML = pairsList
+                .map(pair => `<option value="${pair}">${pair}</option>`)
+                .join('');
+
+            listEl.innerHTML = pairsList
+                .map(pair => `
+                    <div class="pair-chip" onclick="quickSelectPair('${pair}')">
+                        <b>${pair}</b>
+                        <span class="badge-otc">1–15 dəq • Seç</span>
+                    </div>
+                `)
+                .join('');
+        }
 
         function updatePreviewPair() {
             const pair = document.getElementById('pair-select').value;
@@ -407,6 +513,37 @@
             switchTab('signal');
         }
 
+        function updateDominantPanel(pair, label, isUp, confidence) {
+            const dominantPct = confidence;
+            const oppositePct = 100 - dominantPct;
+            const upPct = isUp ? dominantPct : oppositePct;
+            const downPct = isUp ? oppositePct : dominantPct;
+            const diffPct = Math.abs(upPct - downPct);
+
+            const badgeEl = document.getElementById('dominant-badge');
+            const summaryEl = document.getElementById('dominant-summary');
+            const fillEl = document.getElementById('ratio-call-fill');
+            const upLabelEl = document.getElementById('call-pct-label');
+            const downLabelEl = document.getElementById('put-pct-label');
+            const noteEl = document.getElementById('dominant-note');
+
+            fillEl.style.width = `${upPct}%`;
+            upLabelEl.innerText = `YUXARI: ${upPct}%`;
+            downLabelEl.innerText = `AŞAĞI: ${downPct}%`;
+
+            if (isUp) {
+                badgeEl.className = 'dominant-badge call';
+                badgeEl.innerText = `YUXARI ÜSTÜNDÜR (${upPct}%)`;
+                summaryEl.innerHTML = `<span style="color:#4ade80;">🟢 YUXARI</span> daha yüksək faizlə öndədir (${upPct}% vs ${downPct}%)`;
+            } else {
+                badgeEl.className = 'dominant-badge put';
+                badgeEl.innerText = `AŞAĞI ÜSTÜNDÜR (${downPct}%)`;
+                summaryEl.innerHTML = `<span style="color:#f87171;">🔴 AŞAĞI</span> daha yüksək faizlə öndədir (${downPct}% vs ${upPct}%)`;
+            }
+
+            noteEl.innerText = `${pair} (${label}) • Üstünlük fərqi: +${diffPct}%`;
+        }
+
         function generateSignal() {
             const btn = document.getElementById('get-signal-btn');
             const dirEl = document.getElementById('signal-direction');
@@ -421,17 +558,19 @@
             dirEl.innerText = 'BAZAR YOXLANILIR...';
 
             setTimeout(() => {
-                const isCall = Math.random() >= 0.5;
-                const direction = isCall ? '🟢 CALL (YUXARI)' : '🔴 PUT (AŞAĞI)';
+                const isUp = Math.random() >= 0.5;
+                const direction = isUp ? '🟢 YUXARI' : '🔴 AŞAĞI';
                 const confidence = Math.floor(Math.random() * 14) + 78;
                 const now = new Date();
                 const timeStr = now.toTimeString().slice(0, 5);
 
-                dirEl.className = `signal-direction ${isCall ? 'dir-call' : 'dir-put'}`;
+                dirEl.className = `signal-direction ${isUp ? 'dir-call' : 'dir-put'}`;
                 dirEl.innerText = direction;
                 confEl.innerText = `${confidence}%`;
                 timeEl.innerText = timeStr;
                 document.getElementById('meta-tf').innerText = label;
+
+                updateDominantPanel(pair, label, isUp, confidence);
 
                 signalHistory.unshift({
                     pair,
@@ -459,15 +598,18 @@
                 return;
             }
 
-            listEl.innerHTML = signalHistory.map(item => `
-                <div class="history-item">
-                    <div>
-                        <b>${item.pair}</b> <span style="color:#8c95a6;">(${item.tf})</span><br>
-                        <span style="font-size:11px; color:#7c8598;">Saat: ${item.time} • Etibar: ${item.confidence}</span>
+            listEl.innerHTML = signalHistory.map(item => {
+                const isUpItem = item.direction.includes('YUXARI');
+                return `
+                    <div class="history-item">
+                        <div>
+                            <b>${item.pair}</b> <span style="color:#8c95a6;">(${item.tf})</span><br>
+                            <span style="font-size:11px; color:#7c8598;">Saat: ${item.time} • Etibar: ${item.confidence}</span>
+                        </div>
+                        <b style="color:${isUpItem ? '#22c55e' : '#ef4444'};">${item.direction}</b>
                     </div>
-                    <b style="color:${item.direction.includes('CALL') ? '#22c55e' : '#ef4444'};">${item.direction}</b>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         function clearHistory() {
@@ -487,6 +629,7 @@
             window.scrollTo(0, 0);
         }
 
+        populatePairs();
         updatePreviewPair();
         renderHistory();
     </script>

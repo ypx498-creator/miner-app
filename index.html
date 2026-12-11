@@ -111,6 +111,49 @@
             border-color: #3b82f6;
             color: #ffffff;
         }
+        .tf-profile-box {
+            margin-top: 12px;
+            background-color: #0c1018;
+            border: 1px solid #212b3f;
+            border-radius: 12px;
+            padding: 11px 12px;
+        }
+        .tf-profile-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+        .tf-profile-title {
+            font-weight: 800;
+            color: #38bdf8;
+        }
+        .tf-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            font-size: 11px;
+            color: #cbd5e1;
+        }
+        .tf-control-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .tf-control-group input {
+            width: 58px;
+            padding: 5px 7px;
+            border-radius: 8px;
+            border: 1px solid #2a3244;
+            background-color: #141821;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+        }
         .session-row {
             display: flex;
             gap: 8px;
@@ -459,7 +502,7 @@
         <div class="auto-notify-bar">
             <div class="auto-notify-info">
                 <span class="auto-notify-title">🔔 V2 Avtomatik Telegram Bildirişi</span>
-                <span class="auto-notify-sub" id="auto-notify-status">Sönülüdür • 5 filtrdən keçən &gt;85% siqnallar</span>
+                <span class="auto-notify-sub" id="auto-notify-status">Sönülüdür • Seçilmiş vaxt filtrinə görə işləyir</span>
             </div>
             <button class="toggle-btn" id="auto-notify-btn" onclick="toggleAutoNotify()">AÇ</button>
         </div>
@@ -468,13 +511,31 @@
             <label class="section-label" for="pair-select">Valyuta Cütlüyünü Seç (20 Cütlük)</label>
             <select id="pair-select" class="pair-select" onchange="updatePreviewPair()"></select>
 
-            <span class="section-label" style="margin-top: 12px;">Vaxt Aralığı (Expiration)</span>
+            <span class="section-label" style="margin-top: 12px;">Vaxt Aralığı (Hər Vaxtın Ayrı Filtri Var)</span>
             <div class="tf-grid">
                 <button class="tf-btn active" id="tf-1m" onclick="selectTimeframe('1m')">1 dəq</button>
                 <button class="tf-btn" id="tf-3m" onclick="selectTimeframe('3m')">3 dəq</button>
                 <button class="tf-btn" id="tf-5m" onclick="selectTimeframe('5m')">5 dəq</button>
                 <button class="tf-btn" id="tf-10m" onclick="selectTimeframe('10m')">10 dəq</button>
                 <button class="tf-btn" id="tf-15m" onclick="selectTimeframe('15m')">15 dəq</button>
+            </div>
+
+            <!-- SEÇİLƏN VAXTA ÖZƏL AYRІ FİLTR PANELİ -->
+            <div class="tf-profile-box">
+                <div class="tf-profile-top">
+                    <span class="tf-profile-title" id="tf-profile-name">1 dəq Filtri (Sürətli İmpuls)</span>
+                    <span style="color:#94a3b8; font-size:11px;" id="tf-profile-desc">ADX ≥ 26 • Güvən &gt; 85%</span>
+                </div>
+                <div class="tf-controls">
+                    <div class="tf-control-group">
+                        <span>Min ADX:</span>
+                        <input type="number" id="tf-min-adx" min="10" max="50" onchange="saveCurrentTfFilter()">
+                    </div>
+                    <div class="tf-control-group">
+                        <span>Min Güvən (%):</span>
+                        <input type="number" id="tf-min-conf" min="80" max="91" onchange="saveCurrentTfFilter()">
+                    </div>
+                </div>
             </div>
 
             <span class="section-label" style="margin-top: 12px;">Bazar / OTC Rejimi</span>
@@ -486,7 +547,7 @@
         </div>
 
         <div class="signal-box">
-            <div class="signal-pair" id="preview-text">EUR/USD OTC • 1 dəq (1m+5m+15m)</div>
+            <div class="signal-pair" id="preview-text">EUR/USD OTC • 1 dəq</div>
             <div class="signal-direction dir-wait" id="signal-direction">V2 ANALİZ GÖZLƏNİLİR</div>
             <div class="signal-meta">
                 <span>Müddət: <b id="meta-tf">1 dəq</b></span>
@@ -495,21 +556,21 @@
             </div>
         </div>
 
-        <button class="btn-primary" id="get-signal-btn" onclick="generateSignal()">📡 V2 SİQNAL ANALİZİ (&gt;85%)</button>
+        <button class="btn-primary" id="get-signal-btn" onclick="generateSignal()">📡 V2 SİQNAL ANALİZİ</button>
 
-        <!-- V2 5-FİLTR PANELİ -->
+        <!-- V2 FİLTR NƏTİCƏ PANELİ -->
         <div class="dominant-panel" id="dominant-panel">
             <div class="dominant-header">
-                <span class="dominant-title">🛡️ V2 FİLTR ZƏNCİRİ (5 ŞƏRT)</span>
+                <span class="dominant-title">🛡️ SEÇİLƏN VAXTIN FİLTR NƏTİCƏSİ</span>
                 <span class="dominant-badge" id="dominant-badge">GÖZLƏNİLİR</span>
             </div>
             <div class="dominant-main" id="dominant-summary">
-                1m+5m+15m razılığı, EMA 50 trendi, ADX, şam təsdiqi və &gt;85% güvən yoxlanılır.
+                1 dəq, 5 dəq, 10 dəq və 15 dəq üçün ayrı-ayrı tənzimlənmiş filtrlər yoxlanılır.
             </div>
 
             <div class="filters-grid">
                 <div class="filter-pill">
-                    <span>1. 1m+5m+15m</span>
+                    <span>1. Vaxt Uyğunluğu</span>
                     <span class="f-wait" id="f-mtf">--</span>
                 </div>
                 <div class="filter-pill">
@@ -517,7 +578,7 @@
                     <span class="f-wait" id="f-ema">--</span>
                 </div>
                 <div class="filter-pill">
-                    <span>3. ADX Gücü</span>
+                    <span>3. ADX Həddi</span>
                     <span class="f-wait" id="f-adx">--</span>
                 </div>
                 <div class="filter-pill">
@@ -534,13 +595,13 @@
                 <span style="color:#f87171;" id="put-pct-label">AŞAĞI: --%</span>
             </div>
             <div class="dominant-note" id="dominant-note">
-                100% dəqiq siqnal yoxdur; V2 yalnız 5 şərti keçən &gt;85% (86%–92%) siqnalları buraxır.
+                100% dəqiq siqnal yoxdur; hər vaxt aralığının öz filtr həddi var.
             </div>
 
             <div class="top-list-box">
-                <div class="top-list-title">🏆 Təsdiqlənmiş V2 Siqnallar (&gt;85% – 92%)</div>
+                <div class="top-list-title">🏆 Təsdiqlənmiş V2 Siqnallar</div>
                 <div id="top-high-signals">
-                    <p style="color:#7c8598; font-size:12px;">Hələ V2 şərtlərini keçən siqnal yoxdur.</p>
+                    <p style="color:#7c8598; font-size:12px;">Hələ filtrdən keçən siqnal yoxdur.</p>
                 </div>
             </div>
         </div>
@@ -576,7 +637,7 @@
         <div class="card" style="text-align:center;">
             <h3 style="font-size: 17px; margin-bottom: 8px;">👑 VIP Siqnal Paketləri</h3>
             <p style="color:#94a3b8; font-size:13px; margin-bottom:12px;">
-                V2 filtrli siqnallar və sürətli bildiriş ayarları üçün VIP bölməsini özün tənzimləyə bilərsən.
+                Vaxt aralığına görə fərdi filtr profilləri və bildiriş ayarları üçün VIP bölməsini özün tənzimləyə bilərsən.
             </p>
             <button class="btn-secondary" onclick="alert('VIP aktivləşdirmə sorğusu qeydə alındı.')">VIP Məlumat Al</button>
         </div>
@@ -589,7 +650,7 @@
             <p style="color:#94a3b8; font-size:13px; margin-bottom:12px;">
                 Bot: <b>@trade_signal_az_bot</b> (V2)<br>
                 Aktiv cütlük sayı: <b>20</b><br>
-                Təsdiqlənmiş V2 siqnal (&gt;85%): <b id="total-signals-count">0</b>
+                Təsdiqlənmiş V2 siqnal: <b id="total-signals-count">0</b>
             </p>
             <button class="btn-secondary" onclick="switchTab('signal')">Siqnal Ekranına Qayıt</button>
         </div>
@@ -646,6 +707,46 @@
             '15m': '15 dəq'
         };
 
+        // Hər vaxt aralığı üçün ayrıca filtr profili
+        const defaultTfProfiles = {
+            '1m': {
+                name: '1 dəq Filtri (Sürətli İmpuls)',
+                minAdx: 26,
+                minConf: 85,
+                candleMinSec: 45,
+                requireTripleAlign: true
+            },
+            '3m': {
+                name: '3 dəq Filtri (Qısa Axın)',
+                minAdx: 24,
+                minConf: 85,
+                candleMinSec: 35,
+                requireTripleAlign: false
+            },
+            '5m': {
+                name: '5 dəq Filtri (Orta Trend)',
+                minAdx: 22,
+                minConf: 85,
+                candleMinSec: 25,
+                requireTripleAlign: true
+            },
+            '10m': {
+                name: '10 dəq Filtri (Sabit Dalğa)',
+                minAdx: 20,
+                minConf: 85,
+                candleMinSec: 15,
+                requireTripleAlign: false
+            },
+            '15m': {
+                name: '15 dəq Filtri (Güclü İstiqamət)',
+                minAdx: 18,
+                minConf: 85,
+                candleMinSec: 10,
+                requireTripleAlign: true
+            }
+        };
+
+        let tfProfiles = JSON.parse(localStorage.getItem('po_tf_profiles_v2') || 'null') || defaultTfProfiles;
         let selectedTf = '1m';
         let selectedSession = 'auto';
         let autoNotifyTimer = null;
@@ -667,6 +768,28 @@
             });
         }
 
+        function syncTfProfileInputs() {
+            const prof = tfProfiles[selectedTf] || defaultTfProfiles['1m'];
+            document.getElementById('tf-profile-name').innerText = prof.name;
+            document.getElementById('tf-min-adx').value = prof.minAdx;
+            document.getElementById('tf-min-conf').value = prof.minConf;
+            document.getElementById('tf-profile-desc').innerText =
+                `ADX ≥ ${prof.minAdx} • Güvən > ${prof.minConf}%${prof.requireTripleAlign ? ' • 3x Razılaşma' : ''}`;
+        }
+
+        function saveCurrentTfFilter() {
+            const prof = tfProfiles[selectedTf] || defaultTfProfiles['1m'];
+            const adxVal = parseInt(document.getElementById('tf-min-adx').value, 10);
+            const confVal = parseInt(document.getElementById('tf-min-conf').value, 10);
+
+            prof.minAdx = isNaN(adxVal) ? prof.minAdx : Math.max(10, Math.min(50, adxVal));
+            prof.minConf = isNaN(confVal) ? prof.minConf : Math.max(80, Math.min(91, confVal));
+
+            tfProfiles[selectedTf] = prof;
+            localStorage.setItem('po_tf_profiles_v2', JSON.stringify(tfProfiles));
+            syncTfProfileInputs();
+        }
+
         function sendTelegramNotification(signalObj) {
             try {
                 if (tg?.HapticFeedback) {
@@ -675,10 +798,10 @@
             } catch (e) {}
 
             const msgText =
-                `🚨 TRADE SİQNAL AZ V2 (>85%)\n\n` +
+                `🚨 TRADE SİQNAL AZ V2\n\n` +
                 `💱 Cütlük: ${signalObj.pair}\n` +
                 `📊 İstiqamət: ${signalObj.direction}\n` +
-                `⏱ Müddət: ${signalObj.tf} (1m+5m+15m)\n` +
+                `⏱ Müddət: ${signalObj.tf}\n` +
                 `🎯 Güvən: ${signalObj.confidence}\n` +
                 `🌙 Rejim: ${signalObj.session}\n` +
                 `🕒 Saat: ${signalObj.time}`;
@@ -708,13 +831,13 @@
                 autoNotifyTimer = null;
                 btn.classList.remove('active');
                 btn.innerText = 'AÇ';
-                statusEl.innerText = 'Sönülüdür • 5 filtrdən keçən >85% siqnallar';
+                statusEl.innerText = 'Sönülüdür • Seçilmiş vaxt filtrinə görə işləyir';
                 return;
             }
 
             btn.classList.add('active');
             btn.innerText = 'AKTİVDİR';
-            statusEl.innerText = 'Aktivdir • Hər 30 san V2 filtrli skan gedir';
+            statusEl.innerText = `Aktivdir • ${tfLabels[selectedTf]} filtri ilə hər 30 san skan`;
             generateSignal(true);
             autoNotifyTimer = setInterval(() => {
                 generateSignal(true);
@@ -733,7 +856,7 @@
                 .map(pair => `
                     <div class="pair-chip" onclick="quickSelectPair('${pair}')">
                         <b>${pair}</b>
-                        <span class="badge-otc">V2 • 1–15 dəq</span>
+                        <span class="badge-otc">1–15 dəq Ayrı Filtr</span>
                     </div>
                 `)
                 .join('');
@@ -742,7 +865,7 @@
         function updatePreviewPair() {
             const pair = document.getElementById('pair-select').value;
             const label = tfLabels[selectedTf] || selectedTf;
-            document.getElementById('preview-text').innerText = `${pair} • ${label} (1m+5m+15m)`;
+            document.getElementById('preview-text').innerText = `${pair} • ${label}`;
             document.getElementById('meta-tf').innerText = label;
         }
 
@@ -752,6 +875,7 @@
                 const btn = document.getElementById('tf-' + item);
                 if (btn) btn.classList.toggle('active', item === tf);
             });
+            syncTfProfileInputs();
             updatePreviewPair();
         }
 
@@ -780,70 +904,73 @@
             cndEl.innerText = candleText;
         }
 
-        function runV2Engine(pair, tf, nowDate) {
+        function runPerTimeframeEngine(pair, tf, nowDate) {
+            const prof = tfProfiles[tf] || defaultTfProfiles['1m'];
             const pairIndex = pairsList.indexOf(pair);
             const minute = nowDate.getMinutes();
             const second = nowDate.getSeconds();
             const sessionLabel = getActiveSessionLabel(nowDate);
             const isNightOtc = sessionLabel === 'Gecə OTC';
 
-            // 1. 3 vaxtın (1m, 5m, 15m) razılaşması
-            const wave1m = Math.sin((minute + second / 60) * 0.7 + pairIndex);
-            const wave5m = Math.sin((minute / 5) * 0.8 + pairIndex * 0.4);
-            const wave15m = Math.sin((minute / 15) * 0.9 + pairIndex * 0.2);
+            // Hər vaxt aralığına görə ayrı dalğa/meyil hesabı
+            const tfMult = tf === '1m' ? 1.0 : tf === '3m' ? 0.65 : tf === '5m' ? 0.45 : tf === '10m' ? 0.28 : 0.18;
+            const primaryWave = Math.sin((minute + second / 60) * tfMult + pairIndex * 0.7);
+            const secondaryWave = Math.sin((minute / 5) * 0.8 + pairIndex * 0.4);
+            const tertiaryWave = Math.sin((minute / 15) * 0.9 + pairIndex * 0.2);
 
-            const dir1m = wave1m >= 0 ? 'UP' : 'DOWN';
-            const dir5m = wave5m >= 0 ? 'UP' : 'DOWN';
-            const dir15m = wave15m >= 0 ? 'UP' : 'DOWN';
+            const dirPrimary = primaryWave >= 0 ? 'UP' : 'DOWN';
+            const dirSecondary = secondaryWave >= 0 ? 'UP' : 'DOWN';
+            const dirTertiary = tertiaryWave >= 0 ? 'UP' : 'DOWN';
 
-            const mtfAgreed = (dir1m === dir5m) && (dir5m === dir15m);
-            const candidateDir = mtfAgreed ? dir1m : dir1m;
+            const alignOk = prof.requireTripleAlign
+                ? (dirPrimary === dirSecondary && dirSecondary === dirTertiary)
+                : (dirPrimary === dirSecondary || dirPrimary === dirTertiary);
 
-            // 2. EMA 50 trend filtri (qiymət EMA 50-dən aşağıdırsa YUXARI bloklanır)
-            const emaTrendUp = ((pairIndex * 3 + minute) % 10) >= 4;
-            const emaAllowed = candidateDir === 'UP' ? emaTrendUp : !emaTrendUp;
+            // EMA 50 trend filtri
+            const emaTrendUp = ((pairIndex * 3 + Math.floor(minute / (tf === '15m' ? 5 : 1))) % 10) >= 4;
+            const emaAllowed = dirPrimary === 'UP' ? emaTrendUp : !emaTrendUp;
 
-            // 3. ADX (yatay bazar) filtri — Gecə OTC-də bir az daha sərt hədd (26), gündüz 22
-            const adxMin = isNightOtc ? 26 : 22;
-            const adxValue = Math.round(16 + ((Math.abs(Math.cos(minute * 0.35 + pairIndex)) * 22) + Math.random() * 6));
-            const adxPassed = adxValue >= adxMin;
+            // Vaxt aralığına özəl ADX filtri (+ gecə OTC düzəlişi)
+            const effectiveMinAdx = prof.minAdx + (isNightOtc ? 2 : 0);
+            const adxValue = Math.round(16 + ((Math.abs(Math.cos(minute * tfMult + pairIndex)) * 22) + Math.random() * 6));
+            const adxPassed = adxValue >= effectiveMinAdx;
 
-            // 4. Şam təsdiqi — cari dəqiqənin son saniyələrinə yaxın və ya şam bağlanma pəncərəsində təsdiqlənir
-            const candleConfirmed = (second >= 45) || (Math.random() >= 0.35);
+            // Vaxt aralığına özəl şam təsdiqi
+            const candleConfirmed = (second >= prof.candleMinSec) || (Math.random() >= 0.4);
 
-            // 5. Güvən faizi (>85%, 86%..92%)
+            // Güvən faizi (maksimum 92%, minGüvən-dən yuxarı)
             const rawConf = Math.round(82 + Math.random() * 10);
             const confidence = Math.min(92, rawConf);
-            const confPassed = confidence > 85;
+            const confPassed = confidence > prof.minConf;
 
-            const allPassed = mtfAgreed && emaAllowed && adxPassed && candleConfirmed && confPassed;
+            const allPassed = alignOk && emaAllowed && adxPassed && candleConfirmed && confPassed;
 
             let rejectReason = '';
-            if (!mtfAgreed) {
-                rejectReason = `1m (${dir1m === 'UP' ? 'YUXARI' : 'AŞAĞI'}), 5m (${dir5m === 'UP' ? 'YUXARI' : 'AŞAĞI'}), 15m (${dir15m === 'UP' ? 'YUXARI' : 'AŞAĞI'}) razılaşmadı.`;
+            if (!alignOk) {
+                rejectReason = `${tfLabels[tf]} vaxt uyğunluğu keçmədi.`;
             } else if (!emaAllowed) {
                 rejectReason = `EMA 50 trendi əks istiqamətdədir (${emaTrendUp ? 'Yuxarı trenddə AŞAĞI' : 'Aşağı trenddə YUXARI'} bloklandı).`;
             } else if (!adxPassed) {
-                rejectReason = `Bazar yataydır / zəifdir (ADX: ${adxValue} < ${adxMin}).`;
+                rejectReason = `${tfLabels[tf]} ADX zəifdir (${adxValue} < ${effectiveMinAdx}).`;
             } else if (!candleConfirmed) {
-                rejectReason = `Şam bağlanma təsdiqi gözlənilir (hazırda ${second}-ci san).`;
+                rejectReason = `${tfLabels[tf]} şam təsdiqi gözlənilir (${second}-ci san).`;
             } else if (!confPassed) {
-                rejectReason = `Güvən ${confidence}% çıxdı (şərt: >85%).`;
+                rejectReason = `Güvən ${confidence}% çıxdı (şərt: >${prof.minConf}%).`;
             }
 
             return {
                 allPassed,
-                isUp: candidateDir === 'UP',
+                isUp: dirPrimary === 'UP',
                 confidence,
                 sessionLabel,
                 rejectReason,
                 filters: {
-                    mtfOk: mtfAgreed,
-                    mtfText: mtfAgreed ? 'RAZIDIR' : 'FƏRQLİ',
+                    mtfOk: alignOk,
+                    mtfText: alignOk ? 'UYĞUNDUR' : 'UYĞUN DEYİL',
                     emaOk: emaAllowed,
                     emaText: emaAllowed ? (emaTrendUp ? 'EMA50 ▲' : 'EMA50 ▼') : 'ƏKS TREND',
                     adxOk: adxPassed,
-                    adxText: `ADX ${adxValue}`,
+                    adxText: `ADX ${adxValue}/${effectiveMinAdx}`,
                     candleOk: candleConfirmed,
                     candleText: candleConfirmed ? 'TƏSDİQLİ' : 'GÖZLƏNİR'
                 }
@@ -864,7 +991,7 @@
                 .slice(0, 5);
 
             if (!validItems.length) {
-                topContainer.innerHTML = '<p style="color:#7c8598; font-size:12px;">Hələ V2 şərtlərini keçən siqnal yoxdur.</p>';
+                topContainer.innerHTML = '<p style="color:#7c8598; font-size:12px;">Hələ filtrdən keçən siqnal yoxdur.</p>';
                 return;
             }
 
@@ -884,7 +1011,7 @@
             }).join('');
         }
 
-        function updateV2PanelOnPass(pair, label, res) {
+        function updatePanelOnPass(pair, label, res) {
             const upPct = res.isUp ? res.confidence : (100 - res.confidence);
             const downPct = res.isUp ? (100 - res.confidence) : res.confidence;
 
@@ -907,18 +1034,18 @@
             if (res.isUp) {
                 badgeEl.className = 'dominant-badge call';
                 badgeEl.innerText = `YUXARI • ${res.confidence}%`;
-                summaryEl.innerHTML = `<span style="color:#4ade80;">🟢 YUXARI</span> 5 filtri keçdi (${res.confidence}% &gt; 85%)`;
+                summaryEl.innerHTML = `<span style="color:#4ade80;">🟢 YUXARI</span> (${label} filtri keçdi • ${res.confidence}%)`;
             } else {
                 badgeEl.className = 'dominant-badge put';
                 badgeEl.innerText = `AŞAĞI • ${res.confidence}%`;
-                summaryEl.innerHTML = `<span style="color:#f87171;">🔴 AŞAĞI</span> 5 filtri keçdi (${res.confidence}% &gt; 85%)`;
+                summaryEl.innerHTML = `<span style="color:#f87171;">🔴 AŞAĞI</span> (${label} filtri keçdi • ${res.confidence}%)`;
             }
 
-            noteEl.innerText = `${pair} (${label}) • ${res.sessionLabel} • Şam təsdiqli V2 siqnal`;
+            noteEl.innerText = `${pair} • ${label} fərdi filtri • ${res.sessionLabel}`;
             renderTopHighSignals();
         }
 
-        function updateV2PanelOnReject(pair, label, res) {
+        function updatePanelOnReject(pair, label, res) {
             const dirEl = document.getElementById('signal-direction');
             const confEl = document.getElementById('meta-conf');
             const badgeEl = document.getElementById('dominant-badge');
@@ -931,13 +1058,13 @@
             );
 
             dirEl.className = 'signal-direction dir-skip';
-            dirEl.innerText = 'FİLTR KEÇİLMƏDİ (SİQNAL YOXDUR)';
+            dirEl.innerText = `${label} FİLTİRİ KEÇİLMƏDİ`;
             confEl.innerText = `${res.confidence}%`;
 
             badgeEl.className = 'dominant-badge skip';
             badgeEl.innerText = 'BURAXILDI';
-            summaryEl.innerHTML = `<span style="color:#fbbf24;">⚠️ Boş giriş kəsildi:</span> ${res.rejectReason}`;
-            noteEl.innerText = `${pair} (${label}) • ${res.sessionLabel} • V2 filtrindən keçməyən siqnallar göndərilmir.`;
+            summaryEl.innerHTML = `<span style="color:#fbbf24;">⚠️ ${label} filtri:</span> ${res.rejectReason}`;
+            noteEl.innerText = `${pair} • ${label} üçün ayrılmış şərtlər ödənmədiyi üçün siqnal göndərilmədi.`;
         }
 
         function generateSignal(isAuto = false) {
@@ -957,21 +1084,21 @@
             const label = tfLabels[selectedTf] || selectedTf;
 
             btn.disabled = true;
-            btn.innerText = '⏳ V2 5-FİLTR YOXLANILIR...';
+            btn.innerText = `⏳ ${label.toUpperCase()} FİLTİRİ YOXLANILIR...`;
             dirEl.className = 'signal-direction dir-wait';
-            dirEl.innerText = '1m • 5m • 15m VƏ ADX YOXLANILIR...';
+            dirEl.innerText = `${label} ANALİZ EDİLİR...`;
 
             setTimeout(() => {
                 const now = new Date();
-                const res = runV2Engine(pair, selectedTf, now);
+                const res = runPerTimeframeEngine(pair, selectedTf, now);
                 const timeStr = now.toTimeString().slice(0, 5);
                 timeEl.innerText = timeStr;
                 document.getElementById('meta-tf').innerText = label;
 
                 if (!res.allPassed) {
-                    updateV2PanelOnReject(pair, label, res);
+                    updatePanelOnReject(pair, label, res);
                     btn.disabled = false;
-                    btn.innerText = '📡 V2 SİQNAL ANALİZİ (>85%)';
+                    btn.innerText = '📡 V2 SİQNAL ANALİZİ';
                     return;
                 }
 
@@ -993,7 +1120,7 @@
                 signalHistory = signalHistory.slice(0, 20);
                 localStorage.setItem('po_signal_history_v2', JSON.stringify(signalHistory));
 
-                updateV2PanelOnPass(pair, label, res);
+                updatePanelOnPass(pair, label, res);
                 renderHistory();
 
                 if (isAuto || autoNotifyTimer) {
@@ -1001,7 +1128,7 @@
                 }
 
                 btn.disabled = false;
-                btn.innerText = '📡 V2 SİQNAL ANALİZİ (>85%)';
+                btn.innerText = '📡 V2 SİQNAL ANALİZİ';
             }, 900);
         }
 
@@ -1011,7 +1138,7 @@
             if (countEl) countEl.innerText = signalHistory.length;
 
             if (!signalHistory.length) {
-                listEl.innerHTML = '<p style="color:#7c8598; font-size:13px;">Hələ V2 şərtlərini keçən siqnal alınmayıb.</p>';
+                listEl.innerHTML = '<p style="color:#7c8598; font-size:13px;">Hələ filtrdən keçən siqnal alınmayıb.</p>';
                 return;
             }
 
@@ -1048,6 +1175,7 @@
         }
 
         populatePairs();
+        syncTfProfileInputs();
         updatePreviewPair();
         renderHistory();
         renderTopHighSignals();

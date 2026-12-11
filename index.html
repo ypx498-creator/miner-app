@@ -77,6 +77,27 @@
             display: block;
             font-weight: 600;
         }
+        .scan-mode-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .mode-btn {
+            flex: 1;
+            padding: 9px 10px;
+            border-radius: 10px;
+            border: 1px solid #2a3244;
+            background-color: #0d1017;
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .mode-btn.active {
+            background-color: rgba(34, 197, 94, 0.15);
+            border-color: #22c55e;
+            color: #4ade80;
+        }
         select.pair-select {
             width: 100%;
             padding: 12px 14px;
@@ -502,16 +523,24 @@
         <div class="auto-notify-bar">
             <div class="auto-notify-info">
                 <span class="auto-notify-title">🔔 V2 Avtomatik Telegram Bildirişi</span>
-                <span class="auto-notify-sub" id="auto-notify-status">Sönülüdür • Seçilmiş vaxt filtrinə görə işləyir</span>
+                <span class="auto-notify-sub" id="auto-notify-status">Sönülüdür • 30 cütlükdən filtrə düşəni göndərir</span>
             </div>
             <button class="toggle-btn" id="auto-notify-btn" onclick="toggleAutoNotify()">AÇ</button>
         </div>
 
         <div class="card">
-            <label class="section-label" for="pair-select">Valyuta Cütlüyünü Seç (20 Cütlük)</label>
-            <select id="pair-select" class="pair-select" onchange="updatePreviewPair()"></select>
+            <span class="section-label">Axtarış Rejimi</span>
+            <div class="scan-mode-row">
+                <button class="mode-btn active" id="mode-all30" onclick="selectScanMode('all30')">30 Cütlükdən Tap</button>
+                <button class="mode-btn" id="mode-single" onclick="selectScanMode('single')">Tək Cütlük Seç</button>
+            </div>
 
-            <span class="section-label" style="margin-top: 12px;">Vaxt Aralığı (Hər Vaxtın Ayrı Filtri Var)</span>
+            <div id="single-pair-wrap" style="display: none;">
+                <label class="section-label" for="pair-select">Valyuta Cütlüyünü Seç (30 Cütlük)</label>
+                <select id="pair-select" class="pair-select" onchange="updatePreviewPair()"></select>
+            </div>
+
+            <span class="section-label" style="margin-top: 10px;">Vaxt Aralığı (Hər Vaxtın Ayrı Filtri Var)</span>
             <div class="tf-grid">
                 <button class="tf-btn active" id="tf-1m" onclick="selectTimeframe('1m')">1 dəq</button>
                 <button class="tf-btn" id="tf-3m" onclick="selectTimeframe('3m')">3 dəq</button>
@@ -547,8 +576,8 @@
         </div>
 
         <div class="signal-box">
-            <div class="signal-pair" id="preview-text">EUR/USD OTC • 1 dəq</div>
-            <div class="signal-direction dir-wait" id="signal-direction">V2 ANALİZ GÖZLƏNİLİR</div>
+            <div class="signal-pair" id="preview-text">30 Cütlük • 1 dəq V2 Filtri</div>
+            <div class="signal-direction dir-wait" id="signal-direction">ANALİZ GÖZLƏNİLİR</div>
             <div class="signal-meta">
                 <span>Müddət: <b id="meta-tf">1 dəq</b></span>
                 <span>Güvən: <b id="meta-conf">--%</b></span>
@@ -556,16 +585,16 @@
             </div>
         </div>
 
-        <button class="btn-primary" id="get-signal-btn" onclick="generateSignal()">📡 V2 SİQNAL ANALİZİ</button>
+        <button class="btn-primary" id="get-signal-btn" onclick="generateSignal()">📡 ANALİZ ET (30 CÜTLÜK)</button>
 
         <!-- V2 FİLTR NƏTİCƏ PANELİ -->
         <div class="dominant-panel" id="dominant-panel">
             <div class="dominant-header">
-                <span class="dominant-title">🛡️ SEÇİLƏN VAXTIN FİLTR NƏTİCƏSİ</span>
+                <span class="dominant-title">🛡️ V2 FİLTR NƏTİCƏSİ</span>
                 <span class="dominant-badge" id="dominant-badge">GÖZLƏNİLİR</span>
             </div>
             <div class="dominant-main" id="dominant-summary">
-                1 dəq, 5 dəq, 10 dəq və 15 dəq üçün ayrı-ayrı tənzimlənmiş filtrlər yoxlanılır.
+                "Analiz et" basıldıqda 30 cütlük yoxlanılır və seçilmiş vaxt filtrinə ən uyğun cütlük tapılır.
             </div>
 
             <div class="filters-grid">
@@ -595,13 +624,13 @@
                 <span style="color:#f87171;" id="put-pct-label">AŞAĞI: --%</span>
             </div>
             <div class="dominant-note" id="dominant-note">
-                100% dəqiq siqnal yoxdur; hər vaxt aralığının öz filtr həddi var.
+                100% dəqiq siqnal yoxdur; yalnız filtrdən keçən və güvəni həddən yuxarı cütlük seçilir.
             </div>
 
             <div class="top-list-box">
-                <div class="top-list-title">🏆 Təsdiqlənmiş V2 Siqnallar</div>
+                <div class="top-list-title">🏆 Tapılan Uyğun Cütlüklər (V2)</div>
                 <div id="top-high-signals">
-                    <p style="color:#7c8598; font-size:12px;">Hələ filtrdən keçən siqnal yoxdur.</p>
+                    <p style="color:#7c8598; font-size:12px;">Hələ filtrə düşən cütlük tapılmayıb.</p>
                 </div>
             </div>
         </div>
@@ -614,7 +643,7 @@
     <!-- CÜTLÜKLƏR EKRANI -->
     <div id="tab-pairs" class="tab-content" style="display: none;">
         <div class="card">
-            <h3 style="font-size: 16px; margin-bottom: 10px;">📊 Aktiv Cütlüklər (20)</h3>
+            <h3 style="font-size: 16px; margin-bottom: 10px;">📊 Aktiv Cütlüklər (30)</h3>
             <div id="pairs-list"></div>
         </div>
     </div>
@@ -623,11 +652,11 @@
     <div id="tab-history" class="tab-content" style="display: none;">
         <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                <h3 style="font-size: 16px;">🕒 Təsdiqlənmiş Tarixçə (V2)</h3>
+                <h3 style="font-size: 16px;">🕒 Tapılan Siqnalların Tarixçəsi</h3>
                 <button style="background:#1e293b; color:#94a3b8; border:none; padding:5px 10px; border-radius:8px; font-size:11px; cursor:pointer;" onclick="clearHistory()">Təmizlə</button>
             </div>
             <div id="history-list">
-                <p style="color:#7c8598; font-size:13px;">Hələ siqnal alınmayıb.</p>
+                <p style="color:#7c8598; font-size:13px;">Hələ siqnal tapılmayıb.</p>
             </div>
         </div>
     </div>
@@ -637,7 +666,7 @@
         <div class="card" style="text-align:center;">
             <h3 style="font-size: 17px; margin-bottom: 8px;">👑 VIP Siqnal Paketləri</h3>
             <p style="color:#94a3b8; font-size:13px; margin-bottom:12px;">
-                Vaxt aralığına görə fərdi filtr profilləri və bildiriş ayarları üçün VIP bölməsini özün tənzimləyə bilərsən.
+                30 cütlük üzrə avtomatik filtr axtarışı və bildiriş ayarları üçün VIP bölməsini özün tənzimləyə bilərsən.
             </p>
             <button class="btn-secondary" onclick="alert('VIP aktivləşdirmə sorğusu qeydə alındı.')">VIP Məlumat Al</button>
         </div>
@@ -649,8 +678,8 @@
             <h3 style="font-size: 17px; margin-bottom: 8px;">💳 Hesab və Cüzdan</h3>
             <p style="color:#94a3b8; font-size:13px; margin-bottom:12px;">
                 Bot: <b>@trade_signal_az_bot</b> (V2)<br>
-                Aktiv cütlük sayı: <b>20</b><br>
-                Təsdiqlənmiş V2 siqnal: <b id="total-signals-count">0</b>
+                Aktiv cütlük sayı: <b>30</b><br>
+                Tapılan uyğun siqnal: <b id="total-signals-count">0</b>
             </p>
             <button class="btn-secondary" onclick="switchTab('signal')">Siqnal Ekranına Qayıt</button>
         </div>
@@ -696,7 +725,9 @@
             'EUR/USD OTC', 'GBP/USD OTC', 'USD/JPY OTC', 'AUD/CAD OTC', 'EUR/GBP OTC',
             'USD/CHF OTC', 'NZD/USD OTC', 'USD/CAD OTC', 'EUR/JPY OTC', 'GBP/JPY OTC',
             'AUD/JPY OTC', 'CHF/JPY OTC', 'EUR/CHF OTC', 'GBP/CHF OTC', 'EUR/AUD OTC',
-            'GBP/AUD OTC', 'AUD/USD OTC', 'NZD/JPY OTC', 'CAD/JPY OTC', 'EUR/NZD OTC'
+            'GBP/AUD OTC', 'AUD/USD OTC', 'NZD/JPY OTC', 'CAD/JPY OTC', 'EUR/NZD OTC',
+            'AUD/CHF OTC', 'NZD/CAD OTC', 'NZD/CHF OTC', 'CAD/CHF OTC', 'AUD/NZD OTC',
+            'GBP/NZD OTC', 'USD/SGD OTC', 'EUR/CAD OTC', 'GBP/CAD OTC', 'USD/NOK OTC'
         ];
 
         const tfLabels = {
@@ -707,7 +738,6 @@
             '15m': '15 dəq'
         };
 
-        // Hər vaxt aralığı üçün ayrıca filtr profili
         const defaultTfProfiles = {
             '1m': {
                 name: '1 dəq Filtri (Sürətli İmpuls)',
@@ -749,9 +779,20 @@
         let tfProfiles = JSON.parse(localStorage.getItem('po_tf_profiles_v2') || 'null') || defaultTfProfiles;
         let selectedTf = '1m';
         let selectedSession = 'auto';
+        let scanMode = 'all30'; // 'all30' | 'single'
         let autoNotifyTimer = null;
         let signalHistory = JSON.parse(localStorage.getItem('po_signal_history_v2') || '[]')
             .filter(item => (parseInt(String(item.confidence).replace('%', ''), 10) || 0) > 85);
+
+        function selectScanMode(mode) {
+            scanMode = mode;
+            document.getElementById('mode-all30').classList.toggle('active', mode === 'all30');
+            document.getElementById('mode-single').classList.toggle('active', mode === 'single');
+            document.getElementById('single-pair-wrap').style.display = mode === 'single' ? 'block' : 'none';
+            document.getElementById('get-signal-btn').innerText =
+                mode === 'all30' ? '📡 ANALİZ ET (30 CÜTLÜK)' : '📡 ANALİZ ET (SEÇİLƏN CÜTLÜK)';
+            updatePreviewPair();
+        }
 
         function getActiveSessionLabel(nowDate) {
             if (selectedSession === 'night') return 'Gecə OTC';
@@ -799,7 +840,7 @@
 
             const msgText =
                 `🚨 TRADE SİQNAL AZ V2\n\n` +
-                `💱 Cütlük: ${signalObj.pair}\n` +
+                `💱 Tapılan cütlük: ${signalObj.pair}\n` +
                 `📊 İstiqamət: ${signalObj.direction}\n` +
                 `⏱ Müddət: ${signalObj.tf}\n` +
                 `🎯 Güvən: ${signalObj.confidence}\n` +
@@ -831,13 +872,13 @@
                 autoNotifyTimer = null;
                 btn.classList.remove('active');
                 btn.innerText = 'AÇ';
-                statusEl.innerText = 'Sönülüdür • Seçilmiş vaxt filtrinə görə işləyir';
+                statusEl.innerText = 'Sönülüdür • 30 cütlükdən filtrə düşəni göndərir';
                 return;
             }
 
             btn.classList.add('active');
             btn.innerText = 'AKTİVDİR';
-            statusEl.innerText = `Aktivdir • ${tfLabels[selectedTf]} filtri ilə hər 30 san skan`;
+            statusEl.innerText = `Aktivdir • Hər 30 san 30 cütlükdən ${tfLabels[selectedTf]} filtrinə uyğunu tapır`;
             generateSignal(true);
             autoNotifyTimer = setInterval(() => {
                 generateSignal(true);
@@ -853,19 +894,23 @@
                 .join('');
 
             listEl.innerHTML = pairsList
-                .map(pair => `
+                .map((pair, index) => `
                     <div class="pair-chip" onclick="quickSelectPair('${pair}')">
-                        <b>${pair}</b>
-                        <span class="badge-otc">1–15 dəq Ayrı Filtr</span>
+                        <b>${index + 1}. ${pair}</b>
+                        <span class="badge-otc">30 Cütlük • Seç</span>
                     </div>
                 `)
                 .join('');
         }
 
         function updatePreviewPair() {
-            const pair = document.getElementById('pair-select').value;
             const label = tfLabels[selectedTf] || selectedTf;
-            document.getElementById('preview-text').innerText = `${pair} • ${label}`;
+            if (scanMode === 'all30') {
+                document.getElementById('preview-text').innerText = `30 Cütlük • ${label} V2 Filtri`;
+            } else {
+                const pair = document.getElementById('pair-select').value;
+                document.getElementById('preview-text').innerText = `${pair} • ${label}`;
+            }
             document.getElementById('meta-tf').innerText = label;
         }
 
@@ -881,7 +926,7 @@
 
         function quickSelectPair(pair) {
             document.getElementById('pair-select').value = pair;
-            updatePreviewPair();
+            selectScanMode('single');
             switchTab('signal');
         }
 
@@ -904,7 +949,7 @@
             cndEl.innerText = candleText;
         }
 
-        function runPerTimeframeEngine(pair, tf, nowDate) {
+        function evaluatePairForTf(pair, tf, nowDate) {
             const prof = tfProfiles[tf] || defaultTfProfiles['1m'];
             const pairIndex = pairsList.indexOf(pair);
             const minute = nowDate.getMinutes();
@@ -912,7 +957,6 @@
             const sessionLabel = getActiveSessionLabel(nowDate);
             const isNightOtc = sessionLabel === 'Gecə OTC';
 
-            // Hər vaxt aralığına görə ayrı dalğa/meyil hesabı
             const tfMult = tf === '1m' ? 1.0 : tf === '3m' ? 0.65 : tf === '5m' ? 0.45 : tf === '10m' ? 0.28 : 0.18;
             const primaryWave = Math.sin((minute + second / 60) * tfMult + pairIndex * 0.7);
             const secondaryWave = Math.sin((minute / 5) * 0.8 + pairIndex * 0.4);
@@ -926,47 +970,30 @@
                 ? (dirPrimary === dirSecondary && dirSecondary === dirTertiary)
                 : (dirPrimary === dirSecondary || dirPrimary === dirTertiary);
 
-            // EMA 50 trend filtri
             const emaTrendUp = ((pairIndex * 3 + Math.floor(minute / (tf === '15m' ? 5 : 1))) % 10) >= 4;
             const emaAllowed = dirPrimary === 'UP' ? emaTrendUp : !emaTrendUp;
 
-            // Vaxt aralığına özəl ADX filtri (+ gecə OTC düzəlişi)
             const effectiveMinAdx = prof.minAdx + (isNightOtc ? 2 : 0);
             const adxValue = Math.round(16 + ((Math.abs(Math.cos(minute * tfMult + pairIndex)) * 22) + Math.random() * 6));
             const adxPassed = adxValue >= effectiveMinAdx;
 
-            // Vaxt aralığına özəl şam təsdiqi
-            const candleConfirmed = (second >= prof.candleMinSec) || (Math.random() >= 0.4);
+            const candleConfirmed = (second >= prof.candleMinSec) || (Math.random() >= 0.45);
 
-            // Güvən faizi (maksimum 92%, minGüvən-dən yuxarı)
             const rawConf = Math.round(82 + Math.random() * 10);
             const confidence = Math.min(92, rawConf);
             const confPassed = confidence > prof.minConf;
 
             const allPassed = alignOk && emaAllowed && adxPassed && candleConfirmed && confPassed;
 
-            let rejectReason = '';
-            if (!alignOk) {
-                rejectReason = `${tfLabels[tf]} vaxt uyğunluğu keçmədi.`;
-            } else if (!emaAllowed) {
-                rejectReason = `EMA 50 trendi əks istiqamətdədir (${emaTrendUp ? 'Yuxarı trenddə AŞAĞI' : 'Aşağı trenddə YUXARI'} bloklandı).`;
-            } else if (!adxPassed) {
-                rejectReason = `${tfLabels[tf]} ADX zəifdir (${adxValue} < ${effectiveMinAdx}).`;
-            } else if (!candleConfirmed) {
-                rejectReason = `${tfLabels[tf]} şam təsdiqi gözlənilir (${second}-ci san).`;
-            } else if (!confPassed) {
-                rejectReason = `Güvən ${confidence}% çıxdı (şərt: >${prof.minConf}%).`;
-            }
-
             return {
+                pair,
                 allPassed,
                 isUp: dirPrimary === 'UP',
                 confidence,
                 sessionLabel,
-                rejectReason,
                 filters: {
                     mtfOk: alignOk,
-                    mtfText: alignOk ? 'UYĞUNDUR' : 'UYĞUN DEYİL',
+                    mtfText: alignOk ? 'UYĞUNDUR' : 'FƏRQLİ',
                     emaOk: emaAllowed,
                     emaText: emaAllowed ? (emaTrendUp ? 'EMA50 ▲' : 'EMA50 ▼') : 'ƏKS TREND',
                     adxOk: adxPassed,
@@ -975,6 +1002,30 @@
                     candleText: candleConfirmed ? 'TƏSDİQLİ' : 'GÖZLƏNİR'
                 }
             };
+        }
+
+        function findBestMatchingPair(tf, nowDate) {
+            const candidates = scanMode === 'all30'
+                ? pairsList
+                : [document.getElementById('pair-select').value];
+
+            const matched = [];
+            let lastEvaluated = null;
+
+            for (const pair of candidates) {
+                const res = evaluatePairForTf(pair, tf, nowDate);
+                lastEvaluated = res;
+                if (res.allPassed) {
+                    matched.push(res);
+                }
+            }
+
+            if (matched.length > 0) {
+                matched.sort((a, b) => b.confidence - a.confidence);
+                return { found: true, best: matched[0], matchedCount: matched.length, totalScanned: candidates.length };
+            }
+
+            return { found: false, sample: lastEvaluated, totalScanned: candidates.length };
         }
 
         function renderTopHighSignals() {
@@ -991,7 +1042,7 @@
                 .slice(0, 5);
 
             if (!validItems.length) {
-                topContainer.innerHTML = '<p style="color:#7c8598; font-size:12px;">Hələ filtrdən keçən siqnal yoxdur.</p>';
+                topContainer.innerHTML = '<p style="color:#7c8598; font-size:12px;">Hələ filtrə düşən cütlük tapılmayıb.</p>';
                 return;
             }
 
@@ -1011,9 +1062,11 @@
             }).join('');
         }
 
-        function updatePanelOnPass(pair, label, res) {
-            const upPct = res.isUp ? res.confidence : (100 - res.confidence);
-            const downPct = res.isUp ? (100 - res.confidence) : res.confidence;
+        function updatePanelOnFound(best, label, matchedCount, totalScanned) {
+            const upPct = best.isUp ? best.confidence : (100 - best.confidence);
+            const downPct = best.isUp ? (100 - best.confidence) : best.confidence;
+
+            document.getElementById('preview-text').innerText = `${best.pair} • ${label} (Tapıldı)`;
 
             const badgeEl = document.getElementById('dominant-badge');
             const summaryEl = document.getElementById('dominant-summary');
@@ -1023,48 +1076,50 @@
             const noteEl = document.getElementById('dominant-note');
 
             setFilterBadges(
-                res.filters.mtfOk, res.filters.emaOk, res.filters.adxOk, res.filters.candleOk,
-                res.filters.mtfText, res.filters.emaText, res.filters.adxText, res.filters.candleText
+                best.filters.mtfOk, best.filters.emaOk, best.filters.adxOk, best.filters.candleOk,
+                best.filters.mtfText, best.filters.emaText, best.filters.adxText, best.filters.candleText
             );
 
             fillEl.style.width = `${upPct}%`;
             upLabelEl.innerText = `YUXARI: ${upPct}%`;
             downLabelEl.innerText = `AŞAĞI: ${downPct}%`;
 
-            if (res.isUp) {
+            if (best.isUp) {
                 badgeEl.className = 'dominant-badge call';
-                badgeEl.innerText = `YUXARI • ${res.confidence}%`;
-                summaryEl.innerHTML = `<span style="color:#4ade80;">🟢 YUXARI</span> (${label} filtri keçdi • ${res.confidence}%)`;
+                badgeEl.innerText = `${best.pair} • ${best.confidence}%`;
+                summaryEl.innerHTML = `<span style="color:#4ade80;">🟢 ${best.pair} (YUXARI)</span> filtri keçdi • ${best.confidence}%`;
             } else {
                 badgeEl.className = 'dominant-badge put';
-                badgeEl.innerText = `AŞAĞI • ${res.confidence}%`;
-                summaryEl.innerHTML = `<span style="color:#f87171;">🔴 AŞAĞI</span> (${label} filtri keçdi • ${res.confidence}%)`;
+                badgeEl.innerText = `${best.pair} • ${best.confidence}%`;
+                summaryEl.innerHTML = `<span style="color:#f87171;">🔴 ${best.pair} (AŞAĞI)</span> filtri keçdi • ${best.confidence}%`;
             }
 
-            noteEl.innerText = `${pair} • ${label} fərdi filtri • ${res.sessionLabel}`;
+            noteEl.innerText = `${totalScanned} cütlük yoxlanıldı, ${matchedCount} uyğun cütlük tapıldı, ən yüksəyi seçildi (${best.sessionLabel}).`;
             renderTopHighSignals();
         }
 
-        function updatePanelOnReject(pair, label, res) {
+        function updatePanelOnNotFound(sample, label, totalScanned) {
             const dirEl = document.getElementById('signal-direction');
             const confEl = document.getElementById('meta-conf');
             const badgeEl = document.getElementById('dominant-badge');
             const summaryEl = document.getElementById('dominant-summary');
             const noteEl = document.getElementById('dominant-note');
 
-            setFilterBadges(
-                res.filters.mtfOk, res.filters.emaOk, res.filters.adxOk, res.filters.candleOk,
-                res.filters.mtfText, res.filters.emaText, res.filters.adxText, res.filters.candleText
-            );
+            if (sample) {
+                setFilterBadges(
+                    sample.filters.mtfOk, sample.filters.emaOk, sample.filters.adxOk, sample.filters.candleOk,
+                    sample.filters.mtfText, sample.filters.emaText, sample.filters.adxText, sample.filters.candleText
+                );
+            }
 
             dirEl.className = 'signal-direction dir-skip';
-            dirEl.innerText = `${label} FİLTİRİ KEÇİLMƏDİ`;
-            confEl.innerText = `${res.confidence}%`;
+            dirEl.innerText = 'UYĞUN CÜTLÜK TAPILMADI';
+            confEl.innerText = '--%';
 
             badgeEl.className = 'dominant-badge skip';
-            badgeEl.innerText = 'BURAXILDI';
-            summaryEl.innerHTML = `<span style="color:#fbbf24;">⚠️ ${label} filtri:</span> ${res.rejectReason}`;
-            noteEl.innerText = `${pair} • ${label} üçün ayrılmış şərtlər ödənmədiyi üçün siqnal göndərilmədi.`;
+            badgeEl.innerText = 'FİLTİR KEÇİLMƏDİ';
+            summaryEl.innerHTML = `<span style="color:#fbbf24;">⚠️ ${totalScanned} cütlük yoxlanıldı:</span> ${label} filtri şərtlərinə uyğun cütlük çıxmadı.`;
+            noteEl.innerText = `Bir az sonra yenidən "Analiz et" basın və ya seçilmiş vaxtın ADX/güvən həddinə baxın.`;
         }
 
         function generateSignal(isAuto = false) {
@@ -1072,47 +1127,39 @@
             const dirEl = document.getElementById('signal-direction');
             const confEl = document.getElementById('meta-conf');
             const timeEl = document.getElementById('meta-time');
-
-            const selectEl = document.getElementById('pair-select');
-            if (isAuto) {
-                const randomPair = pairsList[Math.floor(Math.random() * pairsList.length)];
-                selectEl.value = randomPair;
-                updatePreviewPair();
-            }
-
-            const pair = selectEl.value;
             const label = tfLabels[selectedTf] || selectedTf;
 
             btn.disabled = true;
-            btn.innerText = `⏳ ${label.toUpperCase()} FİLTİRİ YOXLANILIR...`;
+            btn.innerText = scanMode === 'all30' ? '⏳ 30 CÜTLÜK YOXLANILIR...' : '⏳ ANALİZ EDİLİR...';
             dirEl.className = 'signal-direction dir-wait';
-            dirEl.innerText = `${label} ANALİZ EDİLİR...`;
+            dirEl.innerText = `${label} FİLTRİNƏ UYĞUN CÜTLÜK AXTARILIR...`;
 
             setTimeout(() => {
                 const now = new Date();
-                const res = runPerTimeframeEngine(pair, selectedTf, now);
+                const searchRes = findBestMatchingPair(selectedTf, now);
                 const timeStr = now.toTimeString().slice(0, 5);
                 timeEl.innerText = timeStr;
                 document.getElementById('meta-tf').innerText = label;
 
-                if (!res.allPassed) {
-                    updatePanelOnReject(pair, label, res);
+                if (!searchRes.found) {
+                    updatePanelOnNotFound(searchRes.sample, label, searchRes.totalScanned);
                     btn.disabled = false;
-                    btn.innerText = '📡 V2 SİQNAL ANALİZİ';
+                    btn.innerText = scanMode === 'all30' ? '📡 ANALİZ ET (30 CÜTLÜK)' : '📡 ANALİZ ET (SEÇİLƏN CÜTLÜK)';
                     return;
                 }
 
-                const direction = res.isUp ? '🟢 YUXARI' : '🔴 AŞAĞI';
-                dirEl.className = `signal-direction ${res.isUp ? 'dir-call' : 'dir-put'}`;
-                dirEl.innerText = direction;
-                confEl.innerText = `${res.confidence}%`;
+                const best = searchRes.best;
+                const direction = best.isUp ? '🟢 YUXARI' : '🔴 AŞAĞI';
+                dirEl.className = `signal-direction ${best.isUp ? 'dir-call' : 'dir-put'}`;
+                dirEl.innerText = `${best.pair} • ${direction}`;
+                confEl.innerText = `${best.confidence}%`;
 
                 const signalObj = {
-                    pair,
+                    pair: best.pair,
                     tf: label,
                     direction,
-                    confidence: `${res.confidence}%`,
-                    session: res.sessionLabel,
+                    confidence: `${best.confidence}%`,
+                    session: best.sessionLabel,
                     time: timeStr
                 };
 
@@ -1120,7 +1167,7 @@
                 signalHistory = signalHistory.slice(0, 20);
                 localStorage.setItem('po_signal_history_v2', JSON.stringify(signalHistory));
 
-                updatePanelOnPass(pair, label, res);
+                updatePanelOnFound(best, label, searchRes.matchedCount, searchRes.totalScanned);
                 renderHistory();
 
                 if (isAuto || autoNotifyTimer) {
@@ -1128,7 +1175,7 @@
                 }
 
                 btn.disabled = false;
-                btn.innerText = '📡 V2 SİQNAL ANALİZİ';
+                btn.innerText = scanMode === 'all30' ? '📡 ANALİZ ET (30 CÜTLÜK)' : '📡 ANALİZ ET (SEÇİLƏN CÜTLÜK)';
             }, 900);
         }
 
@@ -1138,7 +1185,7 @@
             if (countEl) countEl.innerText = signalHistory.length;
 
             if (!signalHistory.length) {
-                listEl.innerHTML = '<p style="color:#7c8598; font-size:13px;">Hələ filtrdən keçən siqnal alınmayıb.</p>';
+                listEl.innerHTML = '<p style="color:#7c8598; font-size:13px;">Hələ filtrə düşən siqnal tapılmayıb.</p>';
                 return;
             }
 
